@@ -61,7 +61,7 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
         TextView device = label(content, deviceId, 16);
         device.setTextIsSelectable(true);
         server = field(content, "HTTPS sunucu adresi", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        server.setText(getPreferences(MODE_PRIVATE).getString("server", "https://lemon.derspros.com.tr"));
+        server.setText(getPreferences(MODE_PRIVATE).getString("server", "https://lemon.scai.tr"));
         credential = field(content, "Terminal anahtarı", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         credential.setSaveEnabled(false);
         credential.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);

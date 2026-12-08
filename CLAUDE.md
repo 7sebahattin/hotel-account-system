@@ -1,5 +1,14 @@
 # CLAUDE.md
 
+## Alan adı değişikliği — 8 Aralık 2026
+
+Kullanıcı canlı adresi `lemon.derspros.com.tr` yerine **`lemon.scai.tr`** olarak
+değiştirdi (DNS/SSL kullanıcıda). Veritabanı ve veri aynen devam eder; sunucu
+hesabı (`/home/derspros/...`), `LEMON_APP_DIR=/lemon-app/`, DB adı/kullanıcısı
+değişmedi. Workflow `TARGET_DOMAIN` ve `confirm_target` artık `lemon.scai.tr`.
+Sunucudaki `.env` `APP_URL` elle güncellenir (deploy `.env`e dokunmaz).
+Ayrıntı: `docs/kararlar.md` K-109.
+
 ## GEÇİCİ "Ters Kayıt Temizliği" ekranı — 15 Kasım 2026
 
 Kullanıcı talimatı: çöp kutusundan ÖNCE ters kayıtla düzeltilmiş (ör. yanlış firmaya

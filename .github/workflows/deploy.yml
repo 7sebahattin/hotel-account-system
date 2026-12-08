@@ -81,7 +81,7 @@ permissions:
   contents: read
 
 env:
-  TARGET_DOMAIN: lemon.derspros.com.tr
+  TARGET_DOMAIN: lemon.scai.tr
   # Beklenen TEK geçerli hedef.
   #
   # FileZilla ile doğrulandı: ana FTP hesabı /home/derspros altına

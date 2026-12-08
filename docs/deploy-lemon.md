@@ -1,4 +1,4 @@
-# Lemon Deploy Hazırlığı — lemon.derspros.com.tr
+# Lemon Deploy Hazırlığı — lemon.scai.tr
 
 > **12 Eylül 2026 güncellik notu:** Bu belgenin aşağıdaki ilk kurulum durum
 > bilgileri tarihseldir. Sistem canlıdır ve gerçek kayıt içerir; kullanıcı
@@ -20,7 +20,7 @@
 
 | | |
 |---|---|
-| Alan adı | `lemon.derspros.com.tr` |
+| Alan adı | `lemon.scai.tr` |
 | cPanel hesap kökü | `/home/derspros` |
 | Lemon DocumentRoot (**mevcut**) | `/home/derspros/lemon.derspros.com.tr` — henüz değiştirilmedi |
 | Lemon DocumentRoot (**hedef**) | `/home/derspros/lemon-app/public` — cPanel'den ELLE ayarlanacak (§11 Aşama 4) |
@@ -96,7 +96,7 @@ kaldırılmıştır.
 ```
 
 **cPanel ayarı (elle yapılacak, bkz. §11):**
-Domains → `lemon.derspros.com.tr` → Document Root:
+Domains → `lemon.scai.tr` → Document Root:
 `/home/derspros/lemon-app/public`
 
 ### Mimari A'nın getirdikleri
@@ -225,7 +225,7 @@ APP_NAME="Otel Cari Takip"
 APP_ENV=production
 APP_KEY=                       # ← sunucuda üretilir, buraya YAZILMAZ (§5.1)
 APP_DEBUG=false
-APP_URL=https://lemon.derspros.com.tr
+APP_URL=https://lemon.scai.tr
 APP_TIMEZONE=Europe/Istanbul
 
 APP_LOCALE=tr
@@ -262,7 +262,7 @@ BROADCAST_CONNECTION=log
 FILESYSTEM_DISK=local
 
 MAIL_MAILER=log                # V1'de e-posta gönderimi yok (CLAUDE.md §3.2)
-MAIL_FROM_ADDRESS="noreply@lemon.derspros.com.tr"
+MAIL_FROM_ADDRESS="noreply@lemon.scai.tr"
 MAIL_FROM_NAME="${APP_NAME}"
 ```
 
@@ -397,12 +397,12 @@ deploy geri alınır:
 for p in .env storage/logs/laravel.log composer.json vendor/autoload.php \
          artisan config/database.php .git/config; do
   printf '%-28s %s\n' "$p" \
-    "$(curl -s -o /dev/null -w '%{http_code}' https://lemon.derspros.com.tr/$p)"
+    "$(curl -s -o /dev/null -w '%{http_code}' https://lemon.scai.tr/$p)"
 done
 ```
 
 Ayrıca:
-- `https://lemon.derspros.com.tr/` → giriş ekranı açılıyor mu
+- `https://lemon.scai.tr/` → giriş ekranı açılıyor mu
 - HTTP → HTTPS yönlendirmesi çalışıyor mu
 - Bir firma kaydı açılıp cari ekstre görüntüleniyor mu (ledger okunuyor mu)
 
@@ -464,7 +464,7 @@ uygulanır. Güvenli doğrulamayı engellemek kilidin amacı değildir.
 | | `mode: dry-run` (varsayılan) | `mode: deploy` |
 |---|---|---|
 | `DEPLOY_ENABLED` | **gerekmez, okunmaz** | **`true` olmalı** (henüz yok) |
-| `confirm_target` | gerekmez; dolu ve yanlışsa yalnızca uyarı | `lemon.derspros.com.tr` birebir |
+| `confirm_target` | gerekmez; dolu ve yanlışsa yalnızca uyarı | `lemon.scai.tr` birebir |
 | `LEMON_APP_DIR` | `/lemon-app/` (hedef doğrulaması her iki biçimde de çalışır) | `/lemon-app/` — deploy yolunda **ikinci kez** kontrol edilir |
 | FTPS bağlantısı | kurulur | kurulur |
 | Hedef ve aktarım planı | doğrulanır ve raporlanır | doğrulanır |
@@ -597,7 +597,7 @@ deploy tamamlanana kadar 403/404 verir. Bu yüzden sıra şudur:
 ### Aşama 3 — İlk gerçek deploy
 
 10. Dry-run temizse `DEPLOY_ENABLED=true` oluşturulur ve workflow
-    `mode: deploy` + `confirm_target: lemon.derspros.com.tr` ile çalıştırılır.
+    `mode: deploy` + `confirm_target: lemon.scai.tr` ile çalıştırılır.
 11. Deploy sonrası sunucuda (cron/marker mekanizması henüz yok — §6), TAM
     SIRAYLA — **`docs/release-checklist-v2.1.1.md`**'nin bağlayıcı sırasıdır:
     `php artisan key:generate --force`, sonra **cache ÖNCE temizlenir**
@@ -618,7 +618,7 @@ deploy tamamlanana kadar 403/404 verir. Bu yüzden sıra şudur:
 
 12. **Ancak dosyalar sunucuda, migration'lar HATASIZ tamamlanmış ve uygulama
     hazır olduğunda:**
-    cPanel → Domains → `lemon.derspros.com.tr` → Document Root:
+    cPanel → Domains → `lemon.scai.tr` → Document Root:
     `/home/derspros/lemon-app/public` → Güncelle.
 13. §7'deki güvenlik doğrulamasını koşun.
 

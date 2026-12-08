@@ -7,7 +7,7 @@ Bu belge, `hotel-account-system` deposunda **Claude, Codex ve ChatGPT'nin aynı 
 ## 1. Proje kimliği
 
 - **Repo:** `7sebahattin/hotel-account-system`
-- **Canlı alan adı:** `https://lemon.derspros.com.tr`
+- **Canlı alan adı:** `https://lemon.scai.tr`
 - **Production branch:** `main`
 - **Staging / entegrasyon branch:** `develop`
 - **Teknoloji:** PHP 8.3+, Laravel 13, MySQL 8 / MariaDB 10.6+, Blade, Tailwind CSS 4, Alpine.js, Vite

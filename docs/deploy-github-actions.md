@@ -1,7 +1,7 @@
 # Deploy Mimarisi — GitHub Actions + FTPS (genel ilkeler)
 
 > **Bu dosya genel ilkeleri anlatır.**
-> Somut hedef (lemon.derspros.com.tr), gerçek secret adları, dizin mimarisi
+> Somut hedef (lemon.scai.tr), gerçek secret adları, dizin mimarisi
 > kararı ve kurulum adımları için **`docs/deploy-lemon.md`** esastır.
 > Çelişki hâlinde `deploy-lemon.md` geçerlidir.
 >
