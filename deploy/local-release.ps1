@@ -39,7 +39,7 @@ function Read-LocalConfig {
 }
 
 function Assert-Target($config) {
-    Assert-True ($config['LEMON_TARGET_DOMAIN'] -ceq 'lemon.derspros.com.tr') 'TARGET_DOMAIN must be lemon.derspros.com.tr.'
+    Assert-True ($config['LEMON_TARGET_DOMAIN'] -ceq 'lemon.scai.tr') 'TARGET_DOMAIN must be lemon.scai.tr.'
     Assert-True ($config['LEMON_APP_DIR'] -ceq '/lemon-app/') 'APP_DIR must be /lemon-app/.'
     foreach ($name in @('LEMON_FTP_SERVER', 'LEMON_FTP_USERNAME', 'LEMON_FTP_PASSWORD',
         'LEMON_FTP_PORT', 'LEMON_FTPS_CERT_FINGERPRINT')) {
@@ -355,7 +355,7 @@ try {
     $markerPath = Join-Path $package.Folder 'deploy-pending'
     Write-LocalText $markerPath "mode=staged`ncommit=$($source.Commit)`nrun_id=$runId`nrun_attempt=1`nrelease_id=$releaseId`narchive_sha256=$($package.Sha256)`nmanaged_maintenance=1`n"
     Put-RemoteFile $markerPath ($app + 'storage/app/deploy-pending')
-    try { [void](Invoke-WebRequest -Uri 'https://lemon.derspros.com.tr/' -UseBasicParsing -TimeoutSec 120) } catch { }
+    try { [void](Invoke-WebRequest -Uri 'https://lemon.scai.tr/' -UseBasicParsing -TimeoutSec 120) } catch { }
 
     $deadline = [DateTimeOffset]::UtcNow.AddMinutes(8)
     while ([DateTimeOffset]::UtcNow -lt $deadline) {

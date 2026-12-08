@@ -677,7 +677,7 @@ veya kaldırılmaz** (CLAUDE.md §6/L1).
 | | `mode: dry-run` (varsayılan) | `mode: deploy` |
 |---|---|---|
 | `DEPLOY_ENABLED` | gerekmez, okunmaz | `true` zorunlu |
-| `confirm_target` | gerekmez; dolu ve yanlışsa yalnızca uyarı | `lemon.derspros.com.tr` birebir |
+| `confirm_target` | gerekmez; dolu ve yanlışsa yalnızca uyarı | `lemon.scai.tr` birebir |
 | `LEMON_APP_DIR` | `/lemon-app/` (hedef doğrulaması her iki biçimde de çalışır) | `/lemon-app/` — deploy yolunda ikinci kez kontrol edilir |
 | Dosya oluşturma/değiştirme/silme | yok | var |
 **Fail-closed korundu:** karar iki kez, birbirinden bağımsız hesaplanır (`guard` işi ve
@@ -2398,3 +2398,35 @@ edildi, filtresizken KAPALI, filtreliyken AÇIK; `trashed` gizli input'u,
 (yeni), `resources/css/app.css`, `app/Modules/Core/Filters/QueryFilter.php`,
 `app/Modules/{Companies,Stays,Payments,CashBook,AuditLog}` liste view'ları,
 `AuditLogController`, `StatementController`, `CLAUDE.md`.
+
+---
+
+## K-109 · Alan adı değişikliği: lemon.derspros.com.tr → lemon.scai.tr (8 Aralık 2026)
+
+**Bağlam:** Kullanıcı canlı sistemin alan adını `lemon.scai.tr` olarak değiştirmek
+istedi. Veritabanı, kullanıcılar, yetkiler ve bütün finansal kayıtlar AYNEN
+kalır; yalnızca uygulamanın erişildiği ad değişir. DNS ve SSL kullanıcı
+tarafından hazırlandı.
+
+**Karar:** Depoda alan adı olarak geçen her yer yeni ada alındı
+(`deploy.yml` `TARGET_DOMAIN`, yerel yayın betiği/örneği, Android okuyucunun
+varsayılan sunucu adresi, deploy belgeleri). Bilerek DEĞİŞMEYENLER:
+- `/home/derspros/...` yolları ve cPanel hesap adı (`derspros`) — sunucu hesabı
+  aynı, yalnızca web adı değişti.
+- Diskteki eski klasör adı `lemon.derspros.com.tr/` (eski DocumentRoot) ve
+  `guard` işindeki `*derspros.com.tr/*` yasak-hedef deseni — bunlar dizin
+  güvenliğidir, alan adı değil.
+- `LEMON_APP_DIR=/lemon-app/` — dizin değişmedi.
+- Veritabanı adı/kullanıcısı (`derspros_lemon`) ve migration geçmişi.
+- Tarihsel kararlar (K-0xx) ve eski plan belgeleri.
+
+**Kod DIŞINDA kalan (sunucu/GitHub) adımlar:** cPanel'de yeni alan adının
+DocumentRoot'unun `/home/derspros/lemon-app/public` olması; sunucudaki `.env`
+içinde `APP_URL` (ve varsa `MAIL_FROM_ADDRESS`) güncellemesi, ardından
+`php artisan optimize:clear`/yeniden cache (deploy finalize'ı bunu zaten yapar).
+`.env` deploy tarafından asla üzerine yazılmadığı için elle değişir (§15).
+
+**Sonuç/kullanıcı etkisi:** Oturum çerezi alan adına bağlı olduğundan herkes
+yeni adreste bir kez yeniden giriş yapar. PWA ana ekran kısayolu yeni adresten
+yeniden eklenmelidir; Android personel okuyucuda sunucu adresi bir kez yeni
+adrese çevrilmelidir (kaydedilmiş ayar varsayılanı ezer). Veri değişmez.

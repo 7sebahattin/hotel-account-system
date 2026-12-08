@@ -15,7 +15,7 @@ koruduğu imzalama anahtarıyla release APK üretin; anahtarı depoya koymayın.
 2. Uygulamanın gösterdiği cihaz UUID'siyle Lemon → Personel → Terminaller
    sayfasında Android terminali oluşturun.
 3. Bir kez gösterilen anahtarı uygulamaya girin. Varsayılan adres
-   `https://lemon.derspros.com.tr`; kök HTTPS adresi kabul edilir.
+   `https://lemon.scai.tr`; kök HTTPS adresi kabul edilir.
 4. Kartı önce personel kaydına atayın. USB okuyucu veya uygulamanın
    **Yalnız kimliği göster** modu kullanılabilir. Bu mod puantaj yazmaz.
 5. Normal kullanımda Otomatik mod giriş/çıkışı sunucuda belirler. Sonuç
