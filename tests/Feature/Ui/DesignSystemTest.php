@@ -280,15 +280,14 @@ class DesignSystemTest extends TestCase
     }
 
     #[Test]
-    public function tema_tektir_ve_degistirilemez(): void
+    public function tema_ilk_boyamadan_once_cozulur_ve_tarayici_cubugu_varsayilani_korunur(): void
     {
         $response = $this->actingAs($this->userWithRole(RoleName::Admin))->get(route('home'));
 
-        // Tema değiştirici, koyu tema veya kullanıcı tercihi yoktur.
-        $response->assertDontSee('theme-switch', false);
-        $response->assertDontSee('prefers-color-scheme', false);
+        // Satır içi betik tema niteliğini boyamadan önce kurar (yanıp sönme yok).
+        $response->assertSee("setAttribute('data-theme'", false);
 
-        // Mobil tarayıcı çubuğu kenar çubuğuyla aynı yüzeyi kullanır.
+        // Mobil tarayıcı çubuğu (açık tema ilk değeri) kenar çubuğuyla aynı yüzeydir.
         $response->assertSee('content="#172033"', false);
     }
 

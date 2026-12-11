@@ -1,5 +1,31 @@
 # CLAUDE.md
 
+## Onaylı Açık / Koyu tema — 11 Aralık 2026
+
+Kullanıcı açık ve koyu tema seçeneği istedi (güneş = açık, ay = koyu düğmesi).
+§11.1'deki "tek tema, tema değiştirici yoktur" kuralına bilerek açılmış kullanıcı
+istisnasıdır; kapsam dardır:
+
+- **Yalnız renk token'ları ikinci kez tanımlanır** (`resources/css/app.css`,
+  `:root[data-theme='dark']`). Yeni sınıf, bileşen dalı veya Blade'de temaya göre
+  koşul YOKTUR; §11.2 ("Blade'de ham hex yok") aynen sürer. `dark:` Tailwind
+  varyantı sistem tercihine değil `<html data-theme="dark">`a bağlıdır
+  (`@custom-variant`) ve yalnızca tema düğmesinin ikon seçiminde kullanılır.
+- **Seçim:** `<html data-theme="light|dark">`. İlk boyamadan önce
+  `partials/theme-init` (satır içi, yanıp sönmeyi önler) çözer: kayıtlı tercih →
+  yoksa işletim sistemi (`prefers-color-scheme`). Düğme `<x-ui.theme-toggle>`
+  (kenar çubuğu kullanıcı bloğu = mobilde "Daha Fazla" çekmecesi; giriş ekranında
+  sağ üst), mantık `resources/js/theme.js`. **Tercih yalnızca tarayıcıda
+  (`localStorage['lemon-theme']`) tutulur — sunucuya/DB'ye yazılmaz, migration
+  yoktur**; cihaz başına geçerlidir.
+- Koyu palet açık temanın kurallarını korur: altın dolgu rengidir, metin için
+  `acc-tx`; borç kırmızı değildir; kontrastlar ölçülüdür ve
+  `DarkThemeTokensTest` her derlemede doğrular (WCAG 4.5 / 3:1).
+- `<meta name="theme-color">` HTML'de düz kalır (ilk değer açık tema), `data-token`
+  ile JS temaya göre günceller. **Yazdırma/PDF sayfaları (`layouts.print`) ve
+  makbuz belgeleri HER ZAMAN açık kalır** (Vite/tema yüklemez, kâğıt çıktısıdır).
+- Testler: `ThemeToggleTest`, `DarkThemeTokensTest`.
+
 ## Alan adı değişikliği — 8 Aralık 2026
 
 Kullanıcı canlı adresi `lemon.derspros.com.tr` yerine **`lemon.scai.tr`** olarak
@@ -1959,11 +1985,13 @@ bu yüzden `type` filtresi hem tekil hem dizi değer kabul eder.
 
 Açık, sıcak nötr zemin + beyaz kartlar + **koyu lacivert kenar çubuğu** + sıcak altın
 vurgu. Düz renk; **gölge, gradient, glassmorphism ve dekoratif öge yoktur**.
-Ayrımlar ince çizgi (1px) ile yapılır. Bu tema uygulamanın **tek** temasıdır —
-koyu tema, tema değiştirici ve kullanıcı tema tercihi **yoktur**.
+Ayrımlar ince çizgi (1px) ile yapılır. Yukarıdaki palet **açık** temadır (varsayılan).
+11 Aralık 2026'dan itibaren aynı token'ların **koyu** karşılığı da vardır ve kullanıcı
+açık/koyu arasında geçiş yapabilir (bkz. en üstteki "Açık / Koyu tema" kararı); koyu tema
+yalnızca token değerlerini yeniden tanımlar, yeni görsel kural getirmez.
 
-Kenar çubuğu koyu bir yüzeydir ama bu bir "koyu tema" değildir: tek bir bileşenin
-kendi paletidir ve kendi token'larını kullanır (`--color-nav*`).
+Kenar çubuğu açık temada da koyu bir yüzeydir: tek bir bileşenin kendi paletidir ve
+kendi token'larını kullanır (`--color-nav*`); koyu temada daha da koyulaşır.
 
 **Vurgu (altın) yalnızca** birincil aksiyon butonu, aktif menü şeridi, marka
 monogramı, aktif sıralama göstergesi, odak halkası ve zorunlu alan yıldızında
@@ -1983,7 +2011,7 @@ sınıfları üretir. **Blade içinde ham hex kodu yazılmaz** — tek muafiyet
 
 | Token | Değer | Kullanım |
 |---|---|---|
-| `--color-bg` | `#F7F7F5` | sayfa zemini |
+| `--color-bg` | `#F7F7F5` | sayfa zemini (**açık tema değerleri**; koyu karşılıkları `app.css` içinde) |
 | `--color-card` | `#FFFFFF` | kart / tablo zemini |
 | `--color-line` | `#E5E4E0` | ayraç ve kart sınırı |
 | `--color-well` | `#F1F0EC` | çukur alan, tablo başlık şeridi, bakiye kolonu |
@@ -2029,7 +2057,7 @@ ve sağa hizalı.
 Ortak bileşenler `resources/views/components/ui/` altındadır ve `<x-ui.*>` ile çağrılır:
 `card`, `page-header`, `button`, `input`, `select`, `textarea`, `checkbox`, `badge`,
 `alert`, `errors`, `empty`, `table`, `sort-header`, `th`, `stat`, `panel`, `fx-note`,
-`filter-panel`, `kpi-card`, `tabs`, `icon`, `today`, `row-menu`.
+`filter-panel`, `kpi-card`, `tabs`, `icon`, `today`, `row-menu`, `theme-toggle`.
 
 `kpi-card` (23 Eylül 2026) renkli pano özet kartıdır; tutarın punto boyu kartın
 genişliğine göre container query ile seçilir, rakam ortadan bölünmez. `tabs`
