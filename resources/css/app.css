@@ -4,14 +4,20 @@
 @source '../../storage/framework/views/*.php';
 @source '../../app/Modules/**/Resources/views/**/*.blade.php';
 
+/* `dark:` varyantı sistem tercihine değil, <html data-theme="dark"> işaretine bağlıdır. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /*
 |--------------------------------------------------------------------------
 | Tasarım token'ları — tek kaynak
 |--------------------------------------------------------------------------
 |
-| Bu uygulamanın TEK teması açık temadır: koyu tema, tema değiştirici veya
-| kullanıcı tema tercihi yoktur. Kenar çubuğu koyu lacivert bir yüzeydir;
-| bu bir "koyu tema" değil, tek bir bileşenin kendi paletidir.
+| İki tema vardır: AÇIK (varsayılan, aşağıdaki @theme) ve KOYU (@theme'in
+| hemen altındaki `:root[data-theme='dark']` bloğu). Koyu tema yeni sınıf
+| üretmez; aynı token'ları yeniden tanımlar, bu yüzden Blade'de hiçbir şey
+| temaya göre dallanmaz. Seçim `<html data-theme>` ile yapılır
+| (partials/theme-init + resources/js/theme.js). Kenar çubuğu açık temada da
+| koyu bir yüzeydir; koyu temada daha da koyulaşır.
 |
 | Buradaki her değer Tailwind yardımcı sınıfı üretir: bg-bg, bg-card,
 | border-line, text-tx, text-mut, bg-acc, text-success, bg-nav ...
@@ -135,6 +141,81 @@
     */
     --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
         Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+}
+
+/*
+    KOYU TEMA — yalnızca token değerlerini yeniden tanımlar.
+
+    Kurallar açık temayla aynıdır: altın DOLGU rengidir, metin için `acc-tx`
+    kullanılır (koyu zeminde açık altın); borç kırmızı değildir; `well`
+    üzerinde `mut` yalnızca bu temada geçer (5.98) ama açık temadaki kural
+    (well üzerine text-mut yazılmaz) iki tema için de korunur. Kontrastlar
+    WCAG 2.1 formülüyle ölçüldü (kart #171C25 üzerinde): tx 14.06 · mut 6.72 ·
+    acc-tx 9.21 · field 4.72 · success 9.80 · danger 6.18 · debit 10.23.
+    `DarkThemeTokensTest` bu oranları her derlemede yeniden doğrular.
+*/
+:root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --color-bg: #0f1319;
+    --color-card: #171c25;
+    --color-line: #2a3242;
+    --color-well: #1f2631;
+
+    --color-tx: #e7e9ee;
+    --color-mut: #9aa3b2;
+
+    --color-acc: #c8a96b;
+    --color-acc-strong: #d8bb7c;
+    --color-acc-tx: #d8bb7c;
+    --color-acc-bg: #2a2418;
+    --color-on-acc: #1f2937;
+
+    --color-nav: #0a0d14;
+    --color-nav-well: #1a2233;
+    --color-nav-line: #232c3d;
+    --color-nav-tx: #e8e6e1;
+    --color-nav-mut: #9aa3b2;
+    --color-nav-danger: #f87171;
+
+    --color-field: #7d8799;
+
+    --color-success: #4ade80;
+    --color-danger: #f87171;
+    --color-success-bg: #0f2a1c;
+    --color-danger-bg: #2d1316;
+    --color-info-bg: #11233d;
+
+    --color-tint-amber-bg: #2a1d0c;
+    --color-tint-amber-line: #5c3d12;
+    --color-tint-amber-icon: #3d2a0f;
+    --color-tint-amber-tx: #fbbf24;
+    --color-tint-green-bg: #0f2418;
+    --color-tint-green-line: #1d5a36;
+    --color-tint-green-icon: #14331f;
+    --color-tint-green-tx: #4ade80;
+    --color-tint-blue-bg: #0f1f38;
+    --color-tint-blue-line: #1e4175;
+    --color-tint-blue-icon: #14284a;
+    --color-tint-blue-tx: #7cb2ff;
+    --color-tint-purple-bg: #201840;
+    --color-tint-purple-line: #44338a;
+    --color-tint-purple-icon: #2b2056;
+    --color-tint-purple-tx: #b49cff;
+    --color-tint-rose-bg: #2e141c;
+    --color-tint-rose-line: #6b2a3d;
+    --color-tint-rose-icon: #3f1b27;
+    --color-tint-rose-tx: #fb8fa6;
+
+    --color-chart-stay: #60a5fa;
+    --color-chart-payment: #4ade80;
+    --color-chart-net: #fbbf24;
+
+    --color-payment-card-bg: #1f4d34;
+    --color-payment-link-bg: #6b3f14;
+
+    --color-debit: #fbbf24;
+    --color-credit: #4ade80;
 }
 
 /* Teklif formu: mevcut alanlar ve JS ile eklenen matris hücreleri aynı odak dilini kullanır. */
@@ -415,7 +496,7 @@
 
 @layer base {
     html {
-        /* Tarayıcı kaydırma çubuğu ve form kontrolleri de açık tema kullansın. */
+        /* Tarayıcı kaydırma çubuğu ve form kontrolleri açık tema kullansın (koyu: :root[data-theme='dark']). */
         color-scheme: light;
     }
 

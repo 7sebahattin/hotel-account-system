@@ -208,10 +208,13 @@
             {{ $initials }}
         </span>
 
-        <span class="min-w-0">
+        <span class="min-w-0 flex-1">
             <span class="block truncate text-sm text-nav-tx">{{ $user->name }}</span>
             <span class="block truncate text-xs text-nav-mut">{{ $roleLabel }}</span>
         </span>
+
+        {{-- Açık / koyu tema — tercih yalnızca bu tarayıcıda saklanır. --}}
+        <x-ui.theme-toggle />
     </div>
 
     <form method="POST" action="{{ route('logout') }}">

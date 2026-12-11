@@ -8,7 +8,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     {{-- Mobil tarayıcı çubuğu kenar çubuğuyla aynı yüzeyi kullanır. --}}
-    <meta name="theme-color" content="#172033">
+    <meta name="theme-color" content="#172033" data-token="nav">
+    @include('partials.theme-init')
     @include('partials.pwa-head')
     <title>@yield('title', config('app.name'))</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
