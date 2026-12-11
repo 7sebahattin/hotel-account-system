@@ -22,7 +22,7 @@ class DarkThemeTokensTest extends TestCase
         preg_match("/:root\[data-theme='dark'\]\s*\{(.*?)\n\}/s", $css, $dark);
 
         $this->assertNotEmpty($light, '@theme bloğu bulunamadı');
-        $this->assertNotEmpty($dark, "koyu tema bloğu bulunamadı");
+        $this->assertNotEmpty($dark, 'koyu tema bloğu bulunamadı');
 
         $parse = static function (string $block): array {
             preg_match_all('/--color-([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;/', $block, $m, PREG_SET_ORDER);
