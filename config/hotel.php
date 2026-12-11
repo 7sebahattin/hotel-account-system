@@ -19,6 +19,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Personel Takibi menüsü
+    |--------------------------------------------------------------------------
+    |
+    | Kullanıcı talimatıyla (11 Aralık 2026) şimdilik kullanılmıyor: sol kenar
+    | çubuğunda "Personel" grubu görünmez. Modül, rotalar, yetkiler ve veri
+    | olduğu gibi durur; yalnızca menü bağlantıları gizlenir. İleride yeniden
+    | göstermek için sunucudaki .env dosyasına HOTEL_PERSONNEL_MENU=true yazılır.
+    |
+    */
+
+    'personnel_menu' => (bool) env('HOTEL_PERSONNEL_MENU', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Para birimleri
     |--------------------------------------------------------------------------
     |

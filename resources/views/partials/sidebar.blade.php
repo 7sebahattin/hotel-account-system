@@ -37,6 +37,9 @@
         ],
         [
             'label' => 'Personel',
+            // 11 Aralık 2026: şimdilik kullanılmıyor, menüde gizli (kod/rota/yetki yerinde).
+            // Yeniden göstermek için HOTEL_PERSONNEL_MENU=true (bkz. config/hotel.php).
+            'enabled' => (bool) config('hotel.personnel_menu'),
             'items' => [
                 ['route' => 'personnel.index', 'label' => 'Personel Takibi', 'can' => Permission::PersonnelView->value, 'icon' => 'users'],
                 ['route' => 'personnel.employees.index', 'label' => 'Personeller', 'can' => Permission::PersonnelView->value, 'icon' => 'users'],
@@ -68,6 +71,10 @@
     $visibleGroups = [];
 
     foreach ($groups as $group) {
+        if (($group['enabled'] ?? true) === false) {
+            continue;
+        }
+
         $items = array_values(array_filter(
             $group['items'],
             fn (array $item): bool => $item['can'] === null || $user->can($item['can']),

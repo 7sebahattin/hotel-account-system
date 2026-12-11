@@ -1,5 +1,16 @@
 # CLAUDE.md
 
+## Personel menüsü gizlendi — 11 Aralık 2026
+
+Kullanıcı talimatı: sol kenar çubuğundaki "Personel" alanı şimdilik kullanılmıyor,
+görünmesin ama ileride kullanılabilir. `config('hotel.personnel_menu')`
+(`HOTEL_PERSONNEL_MENU`, varsayılan **false**) kapalıyken `sidebar.blade.php`
+Personel grubunu hiç çizmez. `Personnel` modülü, rotalar, yetkiler, tablolar ve
+veri **olduğu gibi durur**; yalnızca menü bağlantıları gizlidir (adres bilen
+yetkili kullanıcı sayfalara yine erişir). Geri açmak: sunucu `.env`
+`HOTEL_PERSONNEL_MENU=true` (+ `config:cache` yenilenir) — kod değişikliği gerekmez.
+Test: `SidebarPersonnelMenuTest`.
+
 ## Onaylı Açık / Koyu tema — 11 Aralık 2026
 
 Kullanıcı açık ve koyu tema seçeneği istedi (güneş = açık, ay = koyu düğmesi).
