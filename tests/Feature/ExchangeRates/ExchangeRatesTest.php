@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\ExchangeRates;
+
+use App\Modules\Authorization\Enums\RoleName;
+use App\Modules\ExchangeRates\Models\ExchangeRate;
+use App\Modules\ExchangeRates\Services\ExchangeRateService;
+use App\Modules\Ledger\Models\LedgerEntry;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * Günlük Kurlar / Döviz Çevirici — kullanıcı onaylı dar §3.2 istisnası.
+ * Cari hesaba (ledger_entries) yazmaz.
+ */
+class ExchangeRatesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const XML = '<?xml version="1.0" encoding="UTF-8"?>'
+        .'<Tarih_Date Tarih="11.12.2026" Date="12/11/2026" Bulten_No="2026/240">'
+        .'<Currency CrossOrder="0" Kod="USD" CurrencyCode="USD"><Unit>1</Unit><Isim>ABD DOLARI</Isim>'
+        .'<ForexBuying>40.1000</ForexBuying><ForexSelling>40.1500</ForexSelling>'
+        .'<BanknoteBuying>40.0500</BanknoteBuying><BanknoteSelling>40.2000</BanknoteSelling></Currency>'
+        .'<Currency CrossOrder="1" Kod="JPY" CurrencyCode="JPY"><Unit>100</Unit><Isim>JAPON YENI</Isim>'
+        .'<ForexBuying>26.0000</ForexBuying><ForexSelling>26.1000</ForexSelling>'
+        .'<BanknoteBuying></BanknoteBuying><BanknoteSelling></BanknoteSelling></Currency>'
+        .'</Tarih_Date>';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedRoles();
+    }
+
+    #[Test]
+    public function parse_number_turk_ve_nokta_bicimlerini_cozer(): void
+    {
+        $s = app(ExchangeRateService::class);
+
+        $this->assertNull($s->parseNumber(''));
+        $this->assertNull($s->parseNumber('abc'));
+        $this->assertNull($s->parseNumber('-3'));
+        $this->assertEquals(1234.56, (float) $s->parseNumber('1.234,56'));
+        $this->assertEquals(40.15, (float) $s->parseNumber('40.15'));
+    }
+
+    #[Test]
+    public function tcmb_xml_senkronu_kayit_ekler_ve_tekrarda_guncellemez_cogaltmaz(): void
+    {
+        Http::fake(['*tcmb.gov.tr/*' => Http::response(self::XML, 200)]);
+        $admin = $this->userWithRole(RoleName::Admin);
+
+        $this->actingAs($admin)->post(route('exchange-rates.sync'), ['tarih' => '2026-12-11'])
+            ->assertRedirect();
+        $this->actingAs($admin)->post(route('exchange-rates.sync'), ['tarih' => '2026-12-11'])
+            ->assertRedirect();
+
+        $this->assertSame(2, ExchangeRate::query()->count());
+        $usd = ExchangeRate::query()->where('currency_code', 'USD')->firstOrFail();
+        $this->assertEquals(40.15, (float) $usd->forex_selling);
+        $this->assertSame('tcmb', $usd->source);
+        $this->assertSame(0, LedgerEntry::query()->count());
+    }
+
+    #[Test]
+    public function manuel_kur_kaydedilir_ve_gecersiz_kur_reddedilir(): void
+    {
+        $admin = $this->userWithRole(RoleName::Admin);
+
+        $this->actingAs($admin)->post(route('exchange-rates.store'), [
+            'rate_date' => '2026-12-10', 'currency_code' => 'usd', 'forex_buying' => '40,10', 'forex_selling' => '40,20',
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $rate = ExchangeRate::query()->firstOrFail();
+        $this->assertSame('manual', $rate->source);
+        $this->assertSame('USD', $rate->currency_code);
+
+        $this->actingAs($admin)->post(route('exchange-rates.store'), [
+            'rate_date' => '2026-12-10', 'currency_code' => 'TRY', 'forex_selling' => '1',
+        ])->assertSessionHas('error');
+        $this->assertSame(1, ExchangeRate::query()->count());
+    }
+
+    #[Test]
+    public function sayfalar_acilir_ve_gunluk_degisim_hesaplanir(): void
+    {
+        $admin = $this->userWithRole(RoleName::Admin);
+        $svc = app(ExchangeRateService::class);
+        $svc->saveManualRate(['rate_date' => '2026-12-09', 'currency_code' => 'USD', 'forex_selling' => '40,00']);
+        $svc->saveManualRate(['rate_date' => '2026-12-10', 'currency_code' => 'USD', 'forex_selling' => '41,00']);
+
+        $list = $svc->dailyList('2026-12-10', false);
+        $usd = collect($list)->firstWhere('currency_code', 'USD');
+        $this->assertEquals(2.5, $usd['change_percent']);
+
+        $this->actingAs($admin)->get(route('exchange-rates.index'))->assertOk()->assertSee('Günlük Kurlar');
+        $this->actingAs($admin)->get(route('exchange-rates.index', ['gorunum' => 'gecmis']))->assertOk();
+        $this->actingAs($admin)->get(route('exchange-rates.converter'))->assertOk()->assertSee('Döviz Çevirici');
+    }
+
+    #[Test]
+    public function personel_gorur_ama_yonetemez_misafir_giremez(): void
+    {
+        $this->get(route('exchange-rates.index'))->assertRedirect();
+
+        $staff = $this->userWithRole(RoleName::Personel);
+        $this->actingAs($staff)->get(route('exchange-rates.index'))->assertOk();
+        $this->actingAs($staff)->get(route('exchange-rates.converter'))->assertOk();
+        $this->actingAs($staff)->post(route('exchange-rates.sync'))->assertForbidden();
+        $this->actingAs($staff)->post(route('exchange-rates.sync-days'))->assertForbidden();
+        $this->actingAs($staff)->post(route('exchange-rates.store'), [])->assertForbidden();
+    }
+
+    #[Test]
+    public function kur_silinebilir(): void
+    {
+        $admin = $this->userWithRole(RoleName::Admin);
+        app(ExchangeRateService::class)->saveManualRate(['rate_date' => '2026-12-10', 'currency_code' => 'EUR', 'forex_selling' => '43']);
+        $rate = ExchangeRate::query()->firstOrFail();
+
+        $this->actingAs($admin)->delete(route('exchange-rates.destroy', $rate))->assertRedirect();
+        $this->assertSame(0, ExchangeRate::query()->count());
+    }
+}

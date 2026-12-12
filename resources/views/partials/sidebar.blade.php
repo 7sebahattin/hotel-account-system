@@ -33,6 +33,8 @@
             'label' => 'Hesap',
             'items' => [
                 ['route' => 'monthly-account.index', 'label' => 'Aylık Hesap', 'can' => Permission::MonthlyAccountView->value, 'icon' => 'ledger'],
+                ['route' => 'exchange-rates.index', 'label' => 'Günlük Kurlar', 'can' => Permission::ExchangeRatesView->value, 'icon' => 'swap'],
+                ['route' => 'exchange-rates.converter', 'label' => 'Döviz Çevirici', 'can' => Permission::ExchangeRatesView->value, 'icon' => 'calculator'],
             ],
         ],
         [
@@ -104,6 +106,8 @@
         'statements.index' => ['statements.index', 'statements.print-index', 'statements.show', 'statements.print'],
         'statements.graphics' => ['statements.graphics', 'statements.graphics-print'],
         'monthly-account.index' => ['monthly-account.index', 'monthly-account.create', 'monthly-account.show', 'monthly-account.edit'],
+        'exchange-rates.index' => ['exchange-rates.index', 'exchange-rates.store', 'exchange-rates.sync', 'exchange-rates.sync-days', 'exchange-rates.destroy'],
+        'exchange-rates.converter' => ['exchange-rates.converter'],
         'users.index' => ['users.*'],
         'roles.index' => ['roles.*'],
         'rooms.index' => ['rooms.*'],

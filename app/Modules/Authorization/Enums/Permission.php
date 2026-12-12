@@ -80,6 +80,9 @@ enum Permission: string
     case MonthlyAccountViewAll = 'monthly_account.view_all';
     case MonthlyAccountManageProviders = 'monthly_account.manage_providers';
 
+    case ExchangeRatesView = 'exchange_rates.view';
+    case ExchangeRatesManage = 'exchange_rates.manage';
+
     case PersonnelView = 'personnel.view';
     case PersonnelManage = 'personnel.manage';
     case PersonnelAttendance = 'personnel.attendance';
@@ -111,6 +114,7 @@ enum Permission: string
             self::MonthlyAccountView, self::MonthlyAccountCreate, self::MonthlyAccountUpdate,
             self::MonthlyAccountDelete, self::MonthlyAccountViewAll,
             self::MonthlyAccountManageProviders => 'Aylık Hesap',
+            self::ExchangeRatesView, self::ExchangeRatesManage => 'Döviz Kurları',
             self::PersonnelView, self::PersonnelManage, self::PersonnelAttendance,
             self::PersonnelPayroll, self::PersonnelScan, self::PersonnelTerminals => 'Personel Takibi',
         };
@@ -156,6 +160,8 @@ enum Permission: string
             self::MonthlyAccountDelete => 'Günlük hesabı sil / geri getir',
             self::MonthlyAccountViewAll => 'Diğer kullanıcıların hesap alanlarına eriş',
             self::MonthlyAccountManageProviders => 'Banka / ödeme kuruluşu tanımlarını yönet',
+            self::ExchangeRatesView => 'Günlük kurları görüntüle ve döviz çevir',
+            self::ExchangeRatesManage => 'Kur çek (TCMB), manuel kur ekle / sil',
             self::PersonnelView => 'Personel ve puantajı görüntüle',
             self::PersonnelManage => 'Personel, vardiya ve kartları yönet',
             self::PersonnelAttendance => 'Puantaj düzelt',

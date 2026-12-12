@@ -1,5 +1,22 @@
 # CLAUDE.md
 
+## Günlük Kurlar / Döviz Çevirici — 12 Aralık 2026
+
+Kullanıcı talimatı: Yukleme_plani'ndaki "Günlük Kurlar" alanının mantığı ve
+doviz.com tarzı döviz çevirici, **Hesap** menüsü altına eklensin. §3.2'deki "kur
+servisi, TCMB entegrasyonu, döviz çevrimi" maddesine bilerek açılmış, **dar** bir
+kullanıcı istisnasıdır:
+
+- Yalnızca **bilgi ve hesap makinesi** amaçlıdır. `ledger_entries`, `payments`,
+  `stays` tablolarına **yazmaz**, bakiye/cari hesaplamasına girmez; mevcut
+  `FxCorrection` ve kur-alanı kurallarına dokunulmaz.
+- Yeni modül `ExchangeRates`; yeni tablolar `exchange_currency_definitions`,
+  `exchange_rates` (additive migration). Yetkiler `exchange_rates.view` (Admin,
+  Patron, Personel) ve `exchange_rates.manage` (Admin, Patron).
+- Kaynak: TCMB günlük XML (`tcmb.gov.tr`) + elle girilen kur. Çekim yalnızca
+  kullanıcı "TCMB'den Çek" / "Son 7 İş Günü" dediğinde olur (zamanlanmış iş yoktur).
+- Test: `tests/Feature/ExchangeRates`.
+
 ## Personel menüsü gizlendi — 11 Aralık 2026
 
 Kullanıcı talimatı: sol kenar çubuğundaki "Personel" alanı şimdilik kullanılmıyor,

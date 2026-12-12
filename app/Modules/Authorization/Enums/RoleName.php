@@ -68,6 +68,8 @@ enum RoleName: string
                 Permission::OffersUpdate,
                 Permission::MonthlyAccountView,
                 Permission::MonthlyAccountUpdate,
+                Permission::ExchangeRatesView,
+                Permission::ExchangeRatesManage,
                 Permission::PersonnelView,
                 Permission::PersonnelManage,
                 Permission::PersonnelAttendance,
@@ -98,6 +100,7 @@ enum RoleName: string
                 Permission::MonthlyAccountView,
                 Permission::MonthlyAccountCreate,
                 Permission::MonthlyAccountUpdate,
+                Permission::ExchangeRatesView,
                 Permission::PersonnelScan,
             ],
         };
