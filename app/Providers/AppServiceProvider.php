@@ -9,6 +9,8 @@ use App\Modules\AuditLog\Models\AuditLog;
 use App\Modules\Authorization\Enums\RoleName;
 use App\Modules\Authorization\Models\Role;
 use App\Modules\Companies\Models\Company;
+use App\Modules\ExchangeRates\Models\ExchangeCurrencyDefinition;
+use App\Modules\ExchangeRates\Models\ExchangeRate;
 use App\Modules\Ledger\Models\LedgerEntry;
 use App\Modules\MonthlyAccount\Models\MonthlyAccountDay;
 use App\Modules\MonthlyAccount\Models\MonthlyPaymentProvider;
@@ -68,6 +70,8 @@ class AppServiceProvider extends ServiceProvider
             'monthly_account_day' => MonthlyAccountDay::class,
             'monthly_payment_provider' => MonthlyPaymentProvider::class,
             'offer' => Offer::class,
+            'exchange_rate' => ExchangeRate::class,
+            'exchange_currency_definition' => ExchangeCurrencyDefinition::class,
         ]);
 
         // CLAUDE.md §7.1: admin rolü yetki kontrollerini geçer.

@@ -84,12 +84,15 @@ class RolePermissionMatrixTest extends TestCase
             Permission::PersonnelPayroll,
             Permission::PersonnelScan,
             Permission::PersonnelTerminals,
+            // Günlük Kurlar (12 Aralık 2026): bilgi amaçlı, patron görür ve yönetir.
+            Permission::ExchangeRatesView,
+            Permission::ExchangeRatesManage,
         ] as $expected) {
             $this->assertContains($expected->value, $granted);
         }
 
         // Kaldırılan dört kasa yetkisi yoktur; Teklifler modülünün üç yetkisi Patron'a eklenmiştir.
-        $this->assertCount(32, $granted);
+        $this->assertCount(34, $granted);
     }
 
     #[Test]
@@ -146,6 +149,7 @@ class RolePermissionMatrixTest extends TestCase
             Permission::MonthlyAccountCreate->value,
             Permission::MonthlyAccountUpdate->value,
             Permission::PersonnelScan->value,
+            Permission::ExchangeRatesView->value,
         ], $granted);
     }
 

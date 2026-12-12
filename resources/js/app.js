@@ -1060,3 +1060,4 @@ function initSearchableSelects() {
 }
 
 document.addEventListener('DOMContentLoaded', initSearchableSelects);
+import './exchange-rates.js';

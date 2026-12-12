@@ -6,6 +6,7 @@ use App\Modules\Authorization\Providers\AuthorizationServiceProvider;
 use App\Modules\Branding\Providers\BrandingServiceProvider;
 use App\Modules\Companies\Providers\CompaniesServiceProvider;
 use App\Modules\Dashboard\Providers\DashboardServiceProvider;
+use App\Modules\ExchangeRates\Providers\ExchangeRatesServiceProvider;
 use App\Modules\FxCorrection\Providers\FxCorrectionServiceProvider;
 use App\Modules\Ledger\Providers\LedgerServiceProvider;
 use App\Modules\MonthlyAccount\Providers\MonthlyAccountServiceProvider;
@@ -29,6 +30,7 @@ return [
     AuthServiceProvider::class,
     CompaniesServiceProvider::class,
     DashboardServiceProvider::class,
+    ExchangeRatesServiceProvider::class,
     FxCorrectionServiceProvider::class,
     LedgerServiceProvider::class,
     MonthlyAccountServiceProvider::class,
