@@ -221,4 +221,24 @@ PHP);
         $this->assertFileDoesNotExist($this->fixture.'/booted');
         $this->assertSame('failed', json_decode(file_get_contents($this->fixture.'/storage/app/deploy-status.json'), true)['phase']);
     }
+
+    #[Test]
+    public function stale_compiled_views_are_pruned_while_active_release_dir_is_preserved(): void
+    {
+        mkdir($this->fixture.'/config', 0777, true);
+        file_put_contents($this->fixture.'/config/release.php', "<?php return ['version' => '36'];\n");
+        mkdir($this->fixture.'/storage/framework/views/v35', 0777, true);
+        mkdir($this->fixture.'/storage/framework/views/v36', 0777, true);
+        file_put_contents($this->fixture.'/storage/framework/views/.gitignore', "*\n!.gitignore\n");
+        file_put_contents($this->fixture.'/storage/framework/views/legacy.php', '<?php // old');
+        file_put_contents($this->fixture.'/storage/framework/views/v35/old.php', '<?php // v35');
+        file_put_contents($this->fixture.'/storage/framework/views/v36/current.php', '<?php // v36');
+
+        $process = $this->runFinalize();
+        $this->assertSame(0, $process->getExitCode(), $process->getOutput().$process->getErrorOutput());
+        $this->assertFileDoesNotExist($this->fixture.'/storage/framework/views/legacy.php');
+        $this->assertDirectoryDoesNotExist($this->fixture.'/storage/framework/views/v35');
+        $this->assertFileExists($this->fixture.'/storage/framework/views/v36/current.php');
+        $this->assertFileExists($this->fixture.'/storage/framework/views/.gitignore');
+    }
 }
