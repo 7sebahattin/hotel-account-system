@@ -11,13 +11,18 @@ kullanıcı istisnasıdır:
   `stays` tablolarına **yazmaz**, bakiye/cari hesaplamasına girmez; mevcut
   `FxCorrection` ve kur-alanı kurallarına dokunulmaz.
 - Yeni modül `ExchangeRates`; yeni tablolar `exchange_currency_definitions`,
-  `exchange_rates` (additive migration). Yetkiler `exchange_rates.view` (Admin,
+  `exchange_rates`, `exchange_rate_preferences` (kullanıcı bazlı Hızlı Çeviri
+  komisyon tercihi, additive migration). Yetkiler `exchange_rates.view` (Admin,
   Patron, Personel) ve `exchange_rates.manage` (Admin, Patron).
 - Kaynak: TCMB günlük XML (`tcmb.gov.tr`) + elle girilen kur. Döviz sayfalarına
   girişte günün kuru veritabanındaysa pas geçilir, yoksa otomatik güncellenir
   (15:30 öncesi ve hafta sonu günde 1 kez, iş günü 15:30 sonrası 5 dk soğuma ile;
   zamanlanmış cron işi yoktur).
-- Test: `tests/Feature/ExchangeRates`.
+- Görsel notlar (14 Aralık 2026 kullanıcı talimatı): Hızlı Çeviri alanı renkli
+  çerçeveli/zeminli token kutuları, büyük tipografi ve kayıt edilebilir yüzde/tutar
+  komisyon desteği taşır; `<x-ui.tabs>` bileşeni kaydırma çubuğu olmadan
+  (`flex-wrap`) buton görünümündedir.
+- Test: `tests/Feature/ExchangeRates`, `tests/Js/exchange-rates.test.mjs`.
 
 ## Personel menüsü gizlendi — 11 Aralık 2026
 

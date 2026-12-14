@@ -176,4 +176,80 @@ class ExchangeRatesTest extends TestCase
 
         Carbon::setTestNow();
     }
+
+    #[Test]
+    public function komisyon_tercihi_yuzde_ve_tutar_olarak_kaydedilip_yeniden_yuklenir(): void
+    {
+        $staff = $this->userWithRole(RoleName::Personel);
+
+        // Yüzde komisyon kaydı (JSON)
+        $this->actingAs($staff)
+            ->postJson(route('exchange-rates.commission.save'), [
+                'commission_type' => 'percent',
+                'commission_direction' => 'add',
+                'commission_value' => '2,5',
+            ])
+            ->assertOk()
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('preference.type', 'percent')
+            ->assertJsonPath('preference.direction', 'add')
+            ->assertJsonPath('preference.value', 2.5);
+
+        $this->actingAs($staff)
+            ->get(route('exchange-rates.index'))
+            ->assertOk()
+            ->assertSee('data-fx-comm-init-type="percent"', false)
+            ->assertSee('data-fx-comm-init-dir="add"', false)
+            ->assertSee('value="2,5"', false);
+
+        // Sabit tutar komisyon kaydı (düşme yönlü)
+        $this->actingAs($staff)
+            ->postJson(route('exchange-rates.commission.save'), [
+                'commission_type' => 'fixed',
+                'commission_direction' => 'subtract',
+                'commission_value' => '150',
+            ])
+            ->assertOk()
+            ->assertJsonPath('preference.type', 'fixed')
+            ->assertJsonPath('preference.direction', 'subtract')
+            ->assertJsonPath('preference.value', 150);
+
+        // 100'den büyük yüzde reddedilir
+        $this->actingAs($staff)
+            ->postJson(route('exchange-rates.commission.save'), [
+                'commission_type' => 'percent',
+                'commission_direction' => 'add',
+                'commission_value' => '150',
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('ok', false);
+
+        $this->assertSame(0, LedgerEntry::query()->count());
+    }
+
+    #[Test]
+    public function sekme_basliklari_kaydirmasiz_buton_gorunumundedir(): void
+    {
+        $admin = $this->userWithRole(RoleName::Admin);
+
+        $fxHtml = (string) $this->actingAs($admin)
+            ->get(route('exchange-rates.index'))
+            ->assertOk()
+            ->getContent();
+
+        preg_match('/<nav aria-label="Döviz kurları".*?<\/nav>/s', $fxHtml, $fxNav);
+        $this->assertNotEmpty($fxNav);
+        $this->assertStringNotContainsString('overflow-x-auto', $fxNav[0]);
+        $this->assertStringContainsString('flex-wrap', $fxNav[0]);
+
+        $homeHtml = (string) $this->actingAs($admin)
+            ->get(route('home'))
+            ->assertOk()
+            ->getContent();
+
+        if (preg_match('/<nav aria-label="Pano tablosu".*?<\/nav>/s', $homeHtml, $homeNav) === 1) {
+            $this->assertStringNotContainsString('overflow-x-auto', $homeNav[0]);
+            $this->assertStringContainsString('flex-wrap', $homeNav[0]);
+        }
+    }
 }

@@ -9,6 +9,7 @@ use App\Modules\ExchangeRates\Enums\RateType;
 use App\Modules\ExchangeRates\Models\ExchangeRate;
 use App\Modules\ExchangeRates\Services\ExchangeRateService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -72,12 +73,41 @@ class ExchangeRateController extends Controller
             'dates' => $dates,
             'rateTypes' => RateType::options(),
             'converter' => $this->service->converterRatesPayload($payloadSource),
+            'commission' => $this->service->getCommissionPreference($request->user()?->id),
             'filters' => [
                 'kod' => (string) $request->query('kod', ''),
                 'bas' => (string) $request->query('bas', ''),
                 'bit' => (string) $request->query('bit', ''),
             ],
         ]);
+    }
+
+    public function saveCommission(Request $request): JsonResponse|RedirectResponse
+    {
+        $userId = $request->user()?->id;
+        abort_if($userId === null, 403);
+
+        $data = $request->validate([
+            'commission_type' => ['required', 'in:none,percent,fixed'],
+            'commission_direction' => ['required', 'in:add,subtract'],
+            'commission_value' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        $res = $this->service->saveCommissionPreference($userId, $data);
+
+        if ($request->expectsJson()) {
+            if (! $res['ok']) {
+                return response()->json(['ok' => false, 'error' => $res['error'] ?? 'Kaydedilemedi.'], 422);
+            }
+
+            return response()->json(['ok' => true, 'preference' => $res['preference']]);
+        }
+
+        if (! $res['ok']) {
+            return back()->with('error', (string) ($res['error'] ?? 'Komisyon tercihi kaydedilemedi.'));
+        }
+
+        return back()->with('success', 'Komisyon tercihi kaydedildi.');
     }
 
     public function converter(Request $request): View

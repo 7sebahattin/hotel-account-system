@@ -204,15 +204,15 @@
 
                 {{-- ============================================= SEKMELİ ALT TABLO --}}
                 <x-ui.card :padded="false" class="scroll-mt-4" id="hareketler" data-dashboard-tabs>
-                    <div class="flex flex-wrap items-end justify-between gap-x-3 px-4 pt-2">
-                        <x-ui.tabs label="Pano tablosu" class="-mb-px" :items="collect(FinancialSummary::TABS)->map(fn (string $label, string $tab) => [
+                    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                        <x-ui.tabs label="Pano tablosu" :items="collect(FinancialSummary::TABS)->map(fn (string $label, string $tab) => [
                             'href' => $url(['tab' => $tab, 'sayfa' => null], 'hareketler'),
                             'label' => $label,
                             'active' => $tab === $summary->tab,
                         ])->values()->all()" />
 
                         <a href="{{ route('statements.index') }}"
-                           class="mb-1 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-acc-tx underline underline-offset-2 hover:text-tx">
+                           class="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-acc-tx underline underline-offset-2 hover:text-tx">
                             Tüm cari ekstreyi gör
                             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" class="size-4" aria-hidden="true">
                                 <path d="{{ NavIcons::path('chevron-right') }}" stroke-linecap="round" stroke-linejoin="round"/>
