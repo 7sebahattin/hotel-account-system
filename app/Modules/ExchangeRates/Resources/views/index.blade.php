@@ -17,10 +17,6 @@
         <x-slot:actions>
             <x-ui.button href="{{ route('exchange-rates.converter') }}" variant="secondary">Döviz Çevirici</x-ui.button>
             @can(\App\Modules\Authorization\Enums\Permission::ExchangeRatesManage->value)
-                <form method="POST" action="{{ route('exchange-rates.sync') }}">
-                    @csrf
-                    <x-ui.button variant="secondary">TCMB'den Çek</x-ui.button>
-                </form>
                 <form method="POST" action="{{ route('exchange-rates.sync-days') }}">
                     @csrf
                     <x-ui.button variant="secondary">Son 7 İş Günü</x-ui.button>
@@ -79,7 +75,7 @@
         </div>
 
         @if ($rates === [])
-            <x-ui.empty message="Bu tarih için kur yok. Yetkiliyseniz \"TCMB'den Çek\" ile kurları alabilirsiniz." />
+            <x-ui.empty message="Bu tarih için kur kaydı bulunmuyor." />
         @else
             <x-ui.table>
                 <thead class="bg-well text-left text-mut">

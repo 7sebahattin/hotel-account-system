@@ -13,10 +13,10 @@ kullanıcı istisnasıdır:
 - Yeni modül `ExchangeRates`; yeni tablolar `exchange_currency_definitions`,
   `exchange_rates` (additive migration). Yetkiler `exchange_rates.view` (Admin,
   Patron, Personel) ve `exchange_rates.manage` (Admin, Patron).
-- Kaynak: TCMB günlük XML (`tcmb.gov.tr`) + elle girilen kur. Çekim "TCMB'den
-  Çek" / "Son 7 İş Günü" ile veya iş günleri 15:30 (Europe/Istanbul) sonrası
-  sayfa açılışında bugünün bülteni yoksa 5 dk soğuma ile otomatik yapılır
-  (zamanlanmış cron işi yoktur).
+- Kaynak: TCMB günlük XML (`tcmb.gov.tr`) + elle girilen kur. Döviz sayfalarına
+  girişte günün kuru veritabanındaysa pas geçilir, yoksa otomatik güncellenir
+  (15:30 öncesi ve hafta sonu günde 1 kez, iş günü 15:30 sonrası 5 dk soğuma ile;
+  zamanlanmış cron işi yoktur).
 - Test: `tests/Feature/ExchangeRates`.
 
 ## Personel menüsü gizlendi — 11 Aralık 2026
