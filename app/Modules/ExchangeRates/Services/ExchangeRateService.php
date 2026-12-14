@@ -399,22 +399,34 @@ class ExchangeRateService
     }
 
     /**
-     * İş günleri 15:30 (Europe/Istanbul) sonrası bugünün bülteni henüz yoksa
-     * 5 dakika soğuma ile TCMB'den güncel bülteni otomatik kontrol eder.
+     * Sayfa açılışında günün TCMB bülteni henüz çekilmemişse otomatik günceller;
+     * o günün kuru zaten veritabanındaysa hemen pas geçer.
+     *
+     * - İş günü 15:30 öncesi: sabah ilk girişte 1 kez kontrol eder (15:30'a kadar tekrar istek atmaz).
+     * - İş günü 15:30 sonrası: bugünün bülteni gelene kadar 5 dk soğuma ile kontrol eder; gelince gün boyu pas geçer.
+     * - Hafta sonu: günde 1 kez kontrol eder (eksik Cuma bülteni varsa alır, sonra gün boyu pas geçer).
      */
     public function autoSyncTodayIfNeeded(?int $userId = null): ?string
     {
         $now = Carbon::now('Europe/Istanbul');
-        if ($now->dayOfWeekIso > 5 || $now->format('H:i') < '15:30') {
-            return null;
-        }
-
         $today = $now->toDateString();
+
         if ($this->latestRateDate() === $today) {
             return $today;
         }
 
-        if (! Cache::add("exchange_rates.auto_sync.{$today}", 1, now()->addMinutes(5))) {
+        if ($now->dayOfWeekIso > 5) {
+            $cacheKey = "exchange_rates.auto_sync.weekend.{$today}";
+            $ttl = $now->copy()->endOfDay();
+        } elseif ($now->format('H:i') < '15:30') {
+            $cacheKey = "exchange_rates.auto_sync.morning.{$today}";
+            $ttl = $now->copy()->setTime(15, 30);
+        } else {
+            $cacheKey = "exchange_rates.auto_sync.{$today}";
+            $ttl = now()->addMinutes(5);
+        }
+
+        if (! Cache::add($cacheKey, 1, $ttl)) {
             return null;
         }
 

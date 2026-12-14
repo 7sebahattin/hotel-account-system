@@ -144,22 +144,35 @@ class ExchangeRatesTest extends TestCase
     }
 
     #[Test]
-    public function is_gunu_1530_sonrasi_otomatik_cekilir_ve_soguma_uygulanir(): void
+    public function gunun_kuru_yoksa_ilk_giriste_otomatik_cekilir_varsa_pas_gecilir(): void
     {
-        $todayXml = str_replace(['11.12.2026', '12/11/2026', '2026/240'], ['14.12.2026', '12/14/2026', '2026/241'], self::XML);
-        Http::fake(['*tcmb.gov.tr/*' => Http::response($todayXml, 200)]);
+        $fridayXml = self::XML;
+        $mondayXml = str_replace(['11.12.2026', '12/11/2026', '2026/240'], ['14.12.2026', '12/14/2026', '2026/241'], self::XML);
+
+        Http::fakeSequence('*tcmb.gov.tr/*')
+            ->push($fridayXml, 200)
+            ->push('', 404)
+            ->push($mondayXml, 200);
 
         $svc = app(ExchangeRateService::class);
 
-        // 15:30 öncesi çekmez (Pazartesi 14.12.2026 14:00 Istanbul)
-        Carbon::setTestNow(Carbon::create(2026, 12, 14, 14, 0, 0, 'Europe/Istanbul'));
+        // Pazartesi sabah ilk girişte (15:30 öncesi) 1 kez kontrol eder (today.xml + 404 arşiv kontrolü)
+        Carbon::setTestNow(Carbon::create(2026, 12, 14, 10, 0, 0, 'Europe/Istanbul'));
+        $this->assertSame('2026-12-11', $svc->autoSyncTodayIfNeeded());
+        // Aynı sabah ikinci girişte pas geçer (yeni HTTP isteği atmaz)
         $this->assertNull($svc->autoSyncTodayIfNeeded());
-        $this->assertSame(0, ExchangeRate::query()->count());
+        Http::assertSentCount(2);
 
-        // 15:30 sonrası çeker (Pazartesi 14.12.2026 16:00 Istanbul)
+        // Pazartesi 15:30 sonrası yeni bülten yayınlanınca çeker
         Carbon::setTestNow(Carbon::create(2026, 12, 14, 16, 0, 0, 'Europe/Istanbul'));
         $this->assertSame('2026-12-14', $svc->autoSyncTodayIfNeeded());
         $this->assertSame('2026-12-14', $svc->latestRateDate());
+        Http::assertSentCount(3);
+
+        // Günün kuru artık DB'de olduğu için sonraki girişlerde tamamen pas geçer
+        Carbon::setTestNow(Carbon::create(2026, 12, 14, 17, 0, 0, 'Europe/Istanbul'));
+        $this->assertSame('2026-12-14', $svc->autoSyncTodayIfNeeded());
+        Http::assertSentCount(3);
 
         Carbon::setTestNow();
     }
