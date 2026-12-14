@@ -12,41 +12,40 @@
 @endphp
 
 @section('content')
-    <x-ui.page-header title="Günlük Kurlar" icon="swap"
-        subtitle="TCMB döviz kurları. Bilgi amaçlıdır; cari hesap, konaklama ve tahsilat kayıtlarını etkilemez.">
-        <x-slot:actions>
-            <x-ui.button href="{{ route('exchange-rates.converter') }}" variant="secondary">Döviz Çevirici</x-ui.button>
-            @can(\App\Modules\Authorization\Enums\Permission::ExchangeRatesManage->value)
-                <form method="POST" action="{{ route('exchange-rates.sync-days') }}">
-                    @csrf
-                    <x-ui.button variant="secondary">Son 7 İş Günü</x-ui.button>
-                </form>
-            @endcan
-        </x-slot:actions>
-    </x-ui.page-header>
+    <h1 class="sr-only">Günlük Kurlar</h1>
 
-    <div class="mt-4">@include('exchangerates::_tabs')</div>
-
-    <div data-fx-page class="mt-4 space-y-4">
+    <div data-fx-page class="space-y-4">
     @if ($view === 'gunluk')
-        <div class="flex flex-wrap items-end gap-2">
-            @if ($prevDate)
-                <x-ui.button href="{{ route('exchange-rates.index', ['tarih' => $prevDate, 'tumu' => $all ? 1 : null]) }}" variant="secondary">← Önceki</x-ui.button>
-            @endif
-            @if ($latest && $latest !== $date)
-                <x-ui.button href="{{ route('exchange-rates.index', ['tumu' => $all ? 1 : null]) }}" variant="secondary">Bugün / Son</x-ui.button>
-            @endif
-            @if ($nextDate)
-                <x-ui.button href="{{ route('exchange-rates.index', ['tarih' => $nextDate, 'tumu' => $all ? 1 : null]) }}" variant="secondary">Sonraki →</x-ui.button>
-            @endif
-            <form method="GET" action="{{ route('exchange-rates.index') }}" class="flex flex-wrap items-end gap-2">
-                @if ($all)<input type="hidden" name="tumu" value="1">@endif
-                <x-ui.input label="Tarih" name="tarih" type="date" :value="$date" />
-                <x-ui.button variant="secondary">Göster</x-ui.button>
-            </form>
-            <p class="pb-3 text-sm text-mut">
-                @if ($rates !== [] && $rates[0]['bulletin_no']) Bülten: {{ $rates[0]['bulletin_no'] }} · @endif {{ $dateLabel }}
-            </p>
+        <div class="flex flex-wrap items-end justify-between gap-2">
+            <div class="flex flex-wrap items-end gap-2">
+                @if ($prevDate)
+                    <x-ui.button href="{{ route('exchange-rates.index', ['tarih' => $prevDate, 'tumu' => $all ? 1 : null]) }}" variant="secondary">← Önceki</x-ui.button>
+                @endif
+                @if ($latest && $latest !== $date)
+                    <x-ui.button href="{{ route('exchange-rates.index', ['tumu' => $all ? 1 : null]) }}" variant="secondary">Bugün / Son</x-ui.button>
+                @endif
+                @if ($nextDate)
+                    <x-ui.button href="{{ route('exchange-rates.index', ['tarih' => $nextDate, 'tumu' => $all ? 1 : null]) }}" variant="secondary">Sonraki →</x-ui.button>
+                @endif
+                <form method="GET" action="{{ route('exchange-rates.index') }}" class="flex flex-wrap items-end gap-2">
+                    @if ($all)<input type="hidden" name="tumu" value="1">@endif
+                    <x-ui.input label="Tarih" name="tarih" type="date" :value="$date" />
+                    <x-ui.button variant="secondary">Göster</x-ui.button>
+                </form>
+                <p class="pb-3 text-sm text-mut">
+                    @if ($rates !== [] && $rates[0]['bulletin_no']) Bülten: {{ $rates[0]['bulletin_no'] }} · @endif {{ $dateLabel }}
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <x-ui.button href="{{ route('exchange-rates.converter') }}" variant="secondary">Döviz Çevirici</x-ui.button>
+                @can(\App\Modules\Authorization\Enums\Permission::ExchangeRatesManage->value)
+                    <form method="POST" action="{{ route('exchange-rates.sync-days') }}">
+                        @csrf
+                        <x-ui.button variant="secondary">Son 7 İş Günü</x-ui.button>
+                    </form>
+                @endcan
+            </div>
         </div>
 
         @if ($kpiRates !== [])

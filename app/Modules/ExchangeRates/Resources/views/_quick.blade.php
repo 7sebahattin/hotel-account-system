@@ -22,26 +22,37 @@
     data-fx-comm-init-dir="{{ $commDir }}"
     data-fx-comm-init-saved="{{ $commSaved ? '1' : '0' }}"
     aria-label="Hızlı Çeviri"
-    class="rounded-2xl border-2 border-acc bg-card p-4 sm:p-5"
+    class="rounded-2xl border-2 border-acc bg-card p-3.5 sm:p-4"
 >
     <script type="application/json" data-fx-data>@json($converter)</script>
 
-    {{-- Üst şerit: başlık, canlı birim kur rozeti ve kur tipi --}}
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-        <div class="flex items-center gap-3">
-            <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-acc text-on-acc" aria-hidden="true">
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" class="size-6">
+    {{-- Üst şerit: başlık, canlı birim kur, yön değiştir ve kur tipi --}}
+    <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-line pb-3">
+        <div class="flex items-center gap-2.5">
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-acc text-on-acc" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5">
                     <path d="{{ NavIcons::path('swap') }}" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
             </span>
             <div>
-                <h2 class="text-lg font-bold text-tx">Hızlı Çeviri</h2>
+                <h2 class="text-base font-bold text-tx">Hızlı Çeviri</h2>
                 <p class="text-xs font-medium text-tx" data-fx-unit-rate>Birim kur hesaplanıyor…</p>
             </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <label for="fx-type" class="text-xs font-bold uppercase tracking-wide text-acc-tx">Kur Tipi</label>
+            <button
+                type="button"
+                data-fx-swap
+                aria-label="Kaynak ve hedef dövizi değiştir"
+                title="Kaynak ve hedefi değiştir"
+                class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 border-acc-strong bg-acc px-3 text-sm font-bold text-on-acc transition-colors hover:bg-acc-strong"
+            >
+                <span aria-hidden="true" class="text-base leading-none">⇄</span>
+                <span>Yön Değiştir</span>
+            </button>
+
+            <label for="fx-type" class="sr-only">Kur Tipi</label>
             <select
                 id="fx-type"
                 data-fx-type
@@ -54,68 +65,53 @@
         </div>
     </div>
 
-    {{-- 1. Satır: Tutar & Kaynak Döviz | Değiştir | Hedef Döviz --}}
-    <div class="mt-4 grid gap-3 lg:grid-cols-[1.25fr_auto_1fr] lg:items-stretch">
-        {{-- Tutar ve Kaynak Döviz (Mavi kutu) --}}
-        <div class="flex flex-col justify-between gap-3 rounded-xl border-2 border-tint-blue-line bg-tint-blue-bg p-4">
+    {{-- 4 Kart Tek Satırda (PC: xl'de 4 sütun, tablet: 2x2, mobil: tek sütun) --}}
+    <div class="mt-3 grid gap-2.5 md:grid-cols-2 xl:grid-cols-4 xl:items-stretch">
+        {{-- 1. Tutar ve Kaynak Döviz (Mavi kutu) --}}
+        <div class="flex min-w-0 flex-col justify-between gap-2.5 rounded-xl border-2 border-tint-blue-line bg-tint-blue-bg p-3">
             <div class="flex items-center justify-between gap-2">
                 <label for="fx-amount" class="text-xs font-bold uppercase tracking-wider text-tint-blue-tx">
-                    Tutar ve Kaynak Döviz
+                    Tutar ve Kaynak
                 </label>
                 <span class="rounded-md bg-tint-blue-icon px-2 py-0.5 text-xs font-bold text-tint-blue-tx" data-fx-from-badge>USD</span>
             </div>
 
-            <div class="grid gap-2.5 sm:grid-cols-[1.15fr_1fr]">
-                <input
-                    id="fx-amount"
-                    data-fx-amount
-                    inputmode="decimal"
-                    value="100"
-                    autocomplete="off"
-                    placeholder="0"
-                    class="block min-h-14 w-full rounded-xl border-2 border-tint-blue-line bg-card px-4 text-right text-2xl font-extrabold tabular-nums text-tx focus:border-tint-blue-tx sm:text-3xl"
-                >
-                <select
-                    id="fx-from"
-                    data-fx-from
-                    aria-label="Kaynak döviz"
-                    class="block min-h-14 w-full rounded-xl border-2 border-tint-blue-line bg-card px-3 text-base font-bold text-tint-blue-tx focus:border-tint-blue-tx sm:text-lg"
-                >
-                    @foreach ($converter as $c)
-                        <option value="{{ $c['code'] }}" @selected($c['code'] === 'USD')>{{ $c['flag'] }} {{ $c['code'] }} · {{ $c['name'] }}</option>
-                    @endforeach
-                </select>
-            </div>
+            <input
+                id="fx-amount"
+                data-fx-amount
+                inputmode="decimal"
+                value="100"
+                autocomplete="off"
+                placeholder="0"
+                class="block min-h-12 w-full rounded-xl border-2 border-tint-blue-line bg-card px-3 text-right text-2xl font-extrabold tabular-nums text-tx focus:border-tint-blue-tx"
+            >
+
+            <select
+                id="fx-from"
+                data-fx-from
+                aria-label="Kaynak döviz"
+                class="block min-h-11 w-full rounded-xl border-2 border-tint-blue-line bg-card px-2.5 text-sm font-bold text-tint-blue-tx focus:border-tint-blue-tx"
+            >
+                @foreach ($converter as $c)
+                    <option value="{{ $c['code'] }}" @selected($c['code'] === 'USD')>{{ $c['flag'] }} {{ $c['code'] }} · {{ $c['name'] }}</option>
+                @endforeach
+            </select>
 
             @if ($chipCodes !== [])
-                <div class="flex flex-wrap gap-1.5" role="group" aria-label="Hızlı kaynak döviz seçimi">
+                <div class="grid grid-cols-5 gap-1" role="group" aria-label="Hızlı kaynak döviz seçimi">
                     @foreach ($chipCodes as $code)
                         <button
                             type="button"
                             data-fx-quick-from="{{ $code }}"
-                            class="min-h-11 rounded-lg border border-tint-blue-line bg-card px-3 text-xs font-bold text-tint-blue-tx transition-colors hover:bg-tint-blue-icon"
+                            class="min-h-11 rounded-lg border border-tint-blue-line bg-card px-1 text-xs font-bold text-tint-blue-tx transition-colors hover:bg-tint-blue-icon"
                         >{{ $code }}</button>
                     @endforeach
                 </div>
             @endif
         </div>
 
-        {{-- Yön Değiştir (Altın buton) --}}
-        <div class="flex items-center justify-center">
-            <button
-                type="button"
-                data-fx-swap
-                aria-label="Kaynak ve hedef dövizi değiştir"
-                title="Kaynak ve hedefi değiştir"
-                class="inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-xl border-2 border-acc-strong bg-acc px-4 text-base font-bold text-on-acc transition-colors hover:bg-acc-strong lg:h-14 lg:w-14 lg:px-0"
-            >
-                <span aria-hidden="true" class="text-xl leading-none">⇄</span>
-                <span class="text-sm lg:sr-only">Değiştir</span>
-            </button>
-        </div>
-
-        {{-- Hedef Döviz (Mor kutu) --}}
-        <div class="flex flex-col justify-between gap-3 rounded-xl border-2 border-tint-purple-line bg-tint-purple-bg p-4">
+        {{-- 2. Hedef Döviz (Mor kutu) --}}
+        <div class="flex min-w-0 flex-col justify-between gap-2.5 rounded-xl border-2 border-tint-purple-line bg-tint-purple-bg p-3">
             <div class="flex items-center justify-between gap-2">
                 <label for="fx-to" class="text-xs font-bold uppercase tracking-wider text-tint-purple-tx">
                     Hedef Döviz
@@ -126,7 +122,7 @@
             <select
                 id="fx-to"
                 data-fx-to
-                class="block min-h-14 w-full rounded-xl border-2 border-tint-purple-line bg-card px-3 text-base font-bold text-tint-purple-tx focus:border-tint-purple-tx sm:text-lg"
+                class="block min-h-12 w-full rounded-xl border-2 border-tint-purple-line bg-card px-2.5 text-base font-bold text-tint-purple-tx focus:border-tint-purple-tx"
             >
                 @foreach ($converter as $c)
                     <option value="{{ $c['code'] }}" @selected($c['code'] === 'TRY')>{{ $c['flag'] }} {{ $c['code'] }} · {{ $c['name'] }}</option>
@@ -134,44 +130,41 @@
             </select>
 
             @if ($chipCodes !== [])
-                <div class="flex flex-wrap gap-1.5" role="group" aria-label="Hızlı hedef döviz seçimi">
+                <div class="grid grid-cols-5 gap-1" role="group" aria-label="Hızlı hedef döviz seçimi">
                     @foreach ($chipCodes as $code)
                         <button
                             type="button"
                             data-fx-quick-to="{{ $code }}"
-                            class="min-h-11 rounded-lg border border-tint-purple-line bg-card px-3 text-xs font-bold text-tint-purple-tx transition-colors hover:bg-tint-purple-icon"
+                            class="min-h-11 rounded-lg border border-tint-purple-line bg-card px-1 text-xs font-bold text-tint-purple-tx transition-colors hover:bg-tint-purple-icon"
                         >{{ $code }}</button>
                     @endforeach
                 </div>
             @endif
         </div>
-    </div>
 
-    {{-- 2. Satır: Komisyon (Kehribar kutu) + Büyük Sonuç (Yeşil kutu) --}}
-    <div class="mt-4 grid gap-3 lg:grid-cols-[1fr_1.15fr] lg:items-stretch">
-        {{-- Komisyon Kutusu --}}
-        <div class="flex flex-col justify-between gap-3 rounded-xl border-2 border-tint-amber-line bg-tint-amber-bg p-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+        {{-- 3. Komisyon (Kehribar kutu) --}}
+        <div class="flex min-w-0 flex-col justify-between gap-2.5 rounded-xl border-2 border-tint-amber-line bg-tint-amber-bg p-3">
+            <div class="flex items-center justify-between gap-1.5">
                 <span class="text-xs font-bold uppercase tracking-wider text-tint-amber-tx">Komisyon</span>
                 <span
                     data-fx-comm-status
                     aria-live="polite"
-                    class="rounded-md bg-tint-amber-icon px-2.5 py-0.5 text-xs font-bold text-tint-amber-tx"
+                    class="rounded-md bg-tint-amber-icon px-2 py-0.5 text-xs font-bold text-tint-amber-tx"
                 >{{ $commSaved && $commType !== 'none' ? 'Kayıtlı' : 'Komisyonsuz' }}</span>
             </div>
 
-            {{-- Komisyon tipi seçimi (Yok / Yüzde / Tutar) --}}
-            <div class="flex flex-wrap gap-1.5" role="group" aria-label="Komisyon türü">
-                <button type="button" data-fx-comm-type="none" class="min-h-11 flex-1 rounded-lg border-2 px-3 text-sm font-bold transition-colors">Yok</button>
-                <button type="button" data-fx-comm-type="percent" class="min-h-11 flex-1 rounded-lg border-2 px-3 text-sm font-bold transition-colors">Yüzde (%)</button>
-                <button type="button" data-fx-comm-type="fixed" class="min-h-11 flex-1 rounded-lg border-2 px-3 text-sm font-bold transition-colors">Tutar</button>
+            {{-- Komisyon türü (Yok / % / Tutar) --}}
+            <div class="grid grid-cols-3 gap-1" role="group" aria-label="Komisyon türü">
+                <button type="button" data-fx-comm-type="none" class="min-h-11 rounded-lg border-2 px-1.5 text-xs font-bold transition-colors">Yok</button>
+                <button type="button" data-fx-comm-type="percent" class="min-h-11 rounded-lg border-2 px-1.5 text-xs font-bold transition-colors">Yüzde (%)</button>
+                <button type="button" data-fx-comm-type="fixed" class="min-h-11 rounded-lg border-2 px-1.5 text-xs font-bold transition-colors">Tutar</button>
             </div>
 
-            {{-- Komisyon yönü ve değer girişi --}}
-            <div data-fx-comm-controls @class(['grid gap-2 sm:grid-cols-[auto_1fr]', 'hidden' => $commType === 'none']) @if ($commType === 'none') hidden @endif>
-                <div class="flex gap-1.5" role="group" aria-label="Komisyon yönü">
-                    <button type="button" data-fx-comm-dir="add" class="min-h-11 rounded-lg border-2 px-3 text-sm font-bold transition-colors">+ Ekle</button>
-                    <button type="button" data-fx-comm-dir="subtract" class="min-h-11 rounded-lg border-2 px-3 text-sm font-bold transition-colors">- Düş</button>
+            {{-- Komisyon yönü ve değeri --}}
+            <div data-fx-comm-controls @class(['flex flex-col gap-1.5', 'hidden' => $commType === 'none']) @if ($commType === 'none') hidden @endif>
+                <div class="grid grid-cols-2 gap-1" role="group" aria-label="Komisyon yönü">
+                    <button type="button" data-fx-comm-dir="add" class="min-h-11 rounded-lg border-2 px-2 text-xs font-bold transition-colors">+ Ekle</button>
+                    <button type="button" data-fx-comm-dir="subtract" class="min-h-11 rounded-lg border-2 px-2 text-xs font-bold transition-colors">- Düş</button>
                 </div>
 
                 <div class="flex items-stretch">
@@ -183,54 +176,54 @@
                         value="{{ $commValFormatted }}"
                         placeholder="0"
                         autocomplete="off"
-                        class="block min-h-11 w-full rounded-l-xl border-2 border-r-0 border-tint-amber-line bg-card px-3 text-right text-lg font-extrabold tabular-nums text-tx focus:border-tint-amber-tx"
+                        class="block min-h-11 min-w-0 flex-1 rounded-l-xl border-2 border-r-0 border-tint-amber-line bg-card px-2.5 text-right text-base font-extrabold tabular-nums text-tx focus:border-tint-amber-tx"
                     >
                     <span
                         data-fx-comm-unit
-                        class="inline-flex min-h-11 min-w-14 items-center justify-center rounded-r-xl border-2 border-tint-amber-line bg-tint-amber-icon px-2.5 text-sm font-extrabold text-tint-amber-tx"
+                        class="inline-flex min-h-11 min-w-12 shrink-0 items-center justify-center rounded-r-xl border-2 border-tint-amber-line bg-tint-amber-icon px-2 text-xs font-extrabold text-tint-amber-tx"
                     >%</span>
                 </div>
             </div>
 
-            {{-- Kaydet / Sıfırla --}}
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <p data-fx-comm-msg class="text-xs font-semibold text-tint-amber-tx" aria-live="polite"></p>
-                <div class="flex flex-wrap items-center gap-2">
+            {{-- Sıfırla / Kaydet --}}
+            <div class="flex flex-col gap-1">
+                <div class="grid grid-cols-[auto_1fr] gap-1.5">
                     <button
                         type="button"
                         data-fx-comm-reset
-                        class="inline-flex min-h-11 items-center justify-center rounded-lg border border-tint-amber-line bg-card px-3 text-xs font-bold text-tx transition-colors hover:bg-tint-amber-icon"
+                        class="inline-flex min-h-11 items-center justify-center rounded-lg border border-tint-amber-line bg-card px-2.5 text-xs font-bold text-tx transition-colors hover:bg-tint-amber-icon"
                     >Sıfırla</button>
                     <button
                         type="button"
                         data-fx-comm-save
-                        class="inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-acc-strong bg-acc px-4 text-sm font-bold text-on-acc transition-colors hover:bg-acc-strong"
-                    >Komisyonu Kaydet</button>
+                        class="inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-acc-strong bg-acc px-3 text-xs font-bold text-on-acc transition-colors hover:bg-acc-strong"
+                    >Kaydet</button>
                 </div>
+                <p data-fx-comm-msg class="text-xs font-semibold text-tint-amber-tx" aria-live="polite"></p>
             </div>
         </div>
 
-        {{-- Büyük Sonuç Kutusu (Yeşil kutu) --}}
-        <div class="flex flex-col justify-between gap-3 rounded-xl border-2 border-tint-green-line bg-tint-green-bg p-4 sm:p-5">
-            <div class="flex items-center justify-between gap-2">
+        {{-- 4. Büyük Sonuç Kutusu (Yeşil kutu) --}}
+        <div class="flex min-w-0 flex-col justify-between gap-2.5 rounded-xl border-2 border-tint-green-line bg-tint-green-bg p-3">
+            <div class="flex items-center justify-between gap-1.5">
                 <span class="text-xs font-bold uppercase tracking-wider text-tint-green-tx">Çeviri Sonucu</span>
                 <button
                     type="button"
                     data-fx-copy
-                    class="inline-flex min-h-11 items-center justify-center rounded-lg border border-tint-green-line bg-card px-3 text-xs font-bold text-tint-green-tx transition-colors hover:bg-tint-green-icon"
-                >Sonucu Kopyala</button>
+                    class="inline-flex min-h-11 items-center justify-center rounded-lg border border-tint-green-line bg-card px-2.5 text-xs font-bold text-tint-green-tx transition-colors hover:bg-tint-green-icon"
+                >Kopyala</button>
             </div>
 
-            <div class="py-1">
+            <div class="min-w-0">
                 <div
                     data-fx-result
                     aria-live="polite"
-                    class="break-words text-3xl font-extrabold tracking-tight tabular-nums text-tint-green-tx sm:text-4xl"
+                    class="break-words text-2xl font-extrabold leading-tight tracking-tight tabular-nums text-tint-green-tx sm:text-3xl"
                 >—</div>
-                <p data-fx-formula class="mt-1.5 text-sm font-semibold tabular-nums text-tx"></p>
+                <p data-fx-formula class="mt-1 text-xs font-semibold tabular-nums text-tx"></p>
             </div>
 
-            <div data-fx-breakdown hidden class="hidden flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-tint-green-line bg-card px-3 py-2 text-xs font-semibold tabular-nums text-tx">
+            <div data-fx-breakdown hidden class="hidden flex-col gap-0.5 rounded-lg border border-tint-green-line bg-card px-2.5 py-1.5 text-xs font-semibold tabular-nums text-tx">
                 <span data-fx-base-result></span>
                 <span data-fx-comm-result class="text-tint-amber-tx"></span>
             </div>

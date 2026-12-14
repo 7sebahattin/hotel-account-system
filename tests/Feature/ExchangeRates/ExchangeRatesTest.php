@@ -235,9 +235,11 @@ class ExchangeRatesTest extends TestCase
         $fxHtml = (string) $this->actingAs($admin)
             ->get(route('exchange-rates.index'))
             ->assertOk()
+            ->assertDontSee('TCMB döviz kurları. Bilgi amaçlıdır', false)
+            ->assertDontSee('Tarihçe (Gün Gün)', false)
             ->getContent();
 
-        preg_match('/<nav aria-label="Döviz kurları".*?<\/nav>/s', $fxHtml, $fxNav);
+        preg_match('/<nav aria-label="Görünüm".*?<\/nav>/s', $fxHtml, $fxNav);
         $this->assertNotEmpty($fxNav);
         $this->assertStringNotContainsString('overflow-x-auto', $fxNav[0]);
         $this->assertStringContainsString('flex-wrap', $fxNav[0]);
