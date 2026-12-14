@@ -19,8 +19,12 @@ class ExchangeRateController extends Controller
     public function index(Request $request): View
     {
         $view = $request->query('gorunum') === 'gecmis' ? 'gecmis' : 'gunluk';
+        if ($view === 'gunluk' && ! $request->filled('tarih') && ! app()->runningUnitTests()) {
+            $this->service->autoSyncTodayIfNeeded($request->user()?->id);
+        }
+
         $latest = $this->service->latestRateDate();
-        $date = $this->service->resolveDate($request->query('tarih')) ?? $latest ?? now()->toDateString();
+        $date = $this->service->resolveDate($request->query('tarih')) ?? $latest ?? now('Europe/Istanbul')->toDateString();
         $all = $request->boolean('tumu');
 
         $rates = $this->service->dailyList($date, ! $all);
@@ -76,8 +80,12 @@ class ExchangeRateController extends Controller
         ]);
     }
 
-    public function converter(): View
+    public function converter(Request $request): View
     {
+        if (! app()->runningUnitTests()) {
+            $this->service->autoSyncTodayIfNeeded($request->user()?->id);
+        }
+
         $date = $this->service->latestRateDate();
         $list = $date !== null ? $this->service->dailyList($date, false) : [];
 

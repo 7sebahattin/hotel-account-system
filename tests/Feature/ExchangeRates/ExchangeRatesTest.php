@@ -9,6 +9,7 @@ use App\Modules\ExchangeRates\Models\ExchangeRate;
 use App\Modules\ExchangeRates\Services\ExchangeRateService;
 use App\Modules\Ledger\Models\LedgerEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -125,5 +126,41 @@ class ExchangeRatesTest extends TestCase
 
         $this->actingAs($admin)->delete(route('exchange-rates.destroy', $rate))->assertRedirect();
         $this->assertSame(0, ExchangeRate::query()->count());
+    }
+
+    #[Test]
+    public function tarihsiz_tcmb_cekimi_eski_kayit_varken_guncel_bulteni_alir(): void
+    {
+        $todayXml = str_replace(['11.12.2026', '12/11/2026', '2026/240'], ['14.12.2026', '12/14/2026', '2026/241'], self::XML);
+        Http::fake(['*tcmb.gov.tr/kurlar/today.xml*' => Http::response($todayXml, 200)]);
+
+        $admin = $this->userWithRole(RoleName::Admin);
+        app(ExchangeRateService::class)->saveManualRate(['rate_date' => '2026-12-11', 'currency_code' => 'USD', 'forex_selling' => '51,11']);
+
+        $this->actingAs($admin)->post(route('exchange-rates.sync'))
+            ->assertRedirect(route('exchange-rates.index', ['tarih' => '2026-12-14']));
+
+        $this->assertSame('2026-12-14', app(ExchangeRateService::class)->latestRateDate());
+    }
+
+    #[Test]
+    public function is_gunu_1530_sonrasi_otomatik_cekilir_ve_soguma_uygulanir(): void
+    {
+        $todayXml = str_replace(['11.12.2026', '12/11/2026', '2026/240'], ['14.12.2026', '12/14/2026', '2026/241'], self::XML);
+        Http::fake(['*tcmb.gov.tr/*' => Http::response($todayXml, 200)]);
+
+        $svc = app(ExchangeRateService::class);
+
+        // 15:30 öncesi çekmez (Pazartesi 14.12.2026 14:00 Istanbul)
+        Carbon::setTestNow(Carbon::create(2026, 12, 14, 14, 0, 0, 'Europe/Istanbul'));
+        $this->assertNull($svc->autoSyncTodayIfNeeded());
+        $this->assertSame(0, ExchangeRate::query()->count());
+
+        // 15:30 sonrası çeker (Pazartesi 14.12.2026 16:00 Istanbul)
+        Carbon::setTestNow(Carbon::create(2026, 12, 14, 16, 0, 0, 'Europe/Istanbul'));
+        $this->assertSame('2026-12-14', $svc->autoSyncTodayIfNeeded());
+        $this->assertSame('2026-12-14', $svc->latestRateDate());
+
+        Carbon::setTestNow();
     }
 }

@@ -19,7 +19,6 @@
             @can(\App\Modules\Authorization\Enums\Permission::ExchangeRatesManage->value)
                 <form method="POST" action="{{ route('exchange-rates.sync') }}">
                     @csrf
-                    <input type="hidden" name="tarih" value="{{ $date }}">
                     <x-ui.button variant="secondary">TCMB'den Çek</x-ui.button>
                 </form>
                 <form method="POST" action="{{ route('exchange-rates.sync-days') }}">
