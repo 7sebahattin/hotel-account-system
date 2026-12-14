@@ -70,6 +70,9 @@ jobs:
       - name: Tarih yapıştırma testleri
         run: npm run test:date-paste
 
+      - name: Döviz çevirici testleri
+        run: npm run test:exchange-rates
+
       - name: Ortam hazırlığı
         run: |
           cp .env.example .env

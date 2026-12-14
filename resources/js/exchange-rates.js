@@ -13,7 +13,7 @@ const FALLBACK = {
     banknote_buying: ['banknote_buying', 'banknote_selling', 'forex_buying', 'forex_selling'],
 };
 
-function effectiveRate(item, type) {
+export function effectiveRate(item, type) {
     if (!item) return null;
     if (item.code === 'TRY') return 1;
     for (const key of FALLBACK[type] || FALLBACK.forex_selling) {
@@ -23,21 +23,29 @@ function effectiveRate(item, type) {
     return null;
 }
 
-// "1.234,56" veya "1234.56" → sayı; geçersizse null.
-function parseInput(raw) {
-    let t = String(raw ?? '').trim().replace(/\s/g, '');
-    if (t === '') return null;
-    if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+// Türkçe biçimdeki ("3.500", "1.234,56", "0,5") tutarı sayıya çevirir; geçersizse null.
+// liveFormat binlik ayracı olarak nokta, ondalık olarak virgül kullandığından noktalar her zaman silinir.
+export function parseInput(raw) {
+    const t = String(raw ?? '')
+        .trim()
+        .replace(/\s/g, '')
+        .replace(/\./g, '')
+        .replace(',', '.');
+    if (t === '' || t === '.') return null;
     const n = Number(t);
     return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
 // Yazarken binlik ayracı ekler (virgül ondalıktır).
-function liveFormat(input) {
-    const raw = input.value.replace(/[^\d,]/g, '');
+export function formatLiveValue(rawValue) {
+    const raw = String(rawValue ?? '').replace(/[^\d,]/g, '');
     const [int, ...rest] = raw.split(',');
     const grouped = int.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    input.value = rest.length ? `${grouped},${rest.join('').slice(0, 6)}` : grouped;
+    return rest.length ? `${grouped},${rest.join('').slice(0, 6)}` : grouped;
+}
+
+function liveFormat(input) {
+    input.value = formatLiveValue(input.value);
 }
 
 function readItems(root) {
@@ -135,6 +143,8 @@ function initTableFilter(root) {
     });
 }
 
-document.querySelectorAll('[data-fx-quick]').forEach(initQuick);
-document.querySelectorAll('[data-fx-multi]').forEach(initMulti);
-document.querySelectorAll('[data-fx-page]').forEach(initTableFilter);
+if (typeof document !== 'undefined') {
+    document.querySelectorAll('[data-fx-quick]').forEach(initQuick);
+    document.querySelectorAll('[data-fx-multi]').forEach(initMulti);
+    document.querySelectorAll('[data-fx-page]').forEach(initTableFilter);
+}
