@@ -10,6 +10,7 @@ Route::middleware('auth')->prefix('exchange-rates')->name('exchange-rates.')->gr
     Route::middleware('can:'.Permission::ExchangeRatesView->value)->group(function (): void {
         Route::get('/', [ExchangeRateController::class, 'index'])->name('index');
         Route::get('converter', [ExchangeRateController::class, 'converter'])->name('converter');
+        Route::post('commission', [ExchangeRateController::class, 'saveCommission'])->name('commission.save');
     });
 
     Route::middleware('can:'.Permission::ExchangeRatesManage->value)->group(function (): void {

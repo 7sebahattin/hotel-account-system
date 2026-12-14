@@ -11,6 +11,7 @@ use App\Modules\Authorization\Models\Role;
 use App\Modules\Companies\Models\Company;
 use App\Modules\ExchangeRates\Models\ExchangeCurrencyDefinition;
 use App\Modules\ExchangeRates\Models\ExchangeRate;
+use App\Modules\ExchangeRates\Models\ExchangeRatePreference;
 use App\Modules\Ledger\Models\LedgerEntry;
 use App\Modules\MonthlyAccount\Models\MonthlyAccountDay;
 use App\Modules\MonthlyAccount\Models\MonthlyPaymentProvider;
@@ -72,6 +73,7 @@ class AppServiceProvider extends ServiceProvider
             'offer' => Offer::class,
             'exchange_rate' => ExchangeRate::class,
             'exchange_currency_definition' => ExchangeCurrencyDefinition::class,
+            'exchange_rate_preference' => ExchangeRatePreference::class,
         ]);
 
         // CLAUDE.md §7.1: admin rolü yetki kontrollerini geçer.

@@ -58,9 +58,7 @@
             </div>
         @endif
 
-        <x-ui.panel title="Hızlı Çeviri">
-            @include('exchangerates::_quick', ['converter' => $converter, 'rateTypes' => $rateTypes])
-        </x-ui.panel>
+        @include('exchangerates::_quick', ['converter' => $converter, 'rateTypes' => $rateTypes, 'commission' => $commission])
 
         <div class="flex flex-wrap items-end gap-3">
             <div class="min-w-48 flex-1">

@@ -9,6 +9,7 @@ use App\Modules\AuditLog\Services\AuditLogger;
 use App\Modules\ExchangeRates\Enums\RateType;
 use App\Modules\ExchangeRates\Models\ExchangeCurrencyDefinition;
 use App\Modules\ExchangeRates\Models\ExchangeRate;
+use App\Modules\ExchangeRates\Models\ExchangeRatePreference;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -1074,6 +1075,101 @@ class ExchangeRateService
         }
 
         return $items;
+    }
+
+    /**
+     * Kullanıcının kayıtlı Hızlı Çeviri komisyon tercihini döner.
+     *
+     * @return array{type: string, direction: string, value: float, saved: bool}
+     */
+    public function getCommissionPreference(?int $userId): array
+    {
+        $default = [
+            'type' => 'none',
+            'direction' => 'add',
+            'value' => 0.0,
+            'saved' => false,
+        ];
+
+        if ($userId === null) {
+            return $default;
+        }
+
+        $pref = ExchangeRatePreference::query()->where('user_id', $userId)->first();
+        if ($pref === null) {
+            return $default;
+        }
+
+        return [
+            'type' => in_array($pref->commission_type, ['none', 'percent', 'fixed'], true) ? $pref->commission_type : 'none',
+            'direction' => in_array($pref->commission_direction, ['add', 'subtract'], true) ? $pref->commission_direction : 'add',
+            'value' => (float) $pref->commission_value,
+            'saved' => true,
+        ];
+    }
+
+    /**
+     * Kullanıcının Hızlı Çeviri komisyon tercihini kaydeder (yüzde veya sabit tutar).
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{ok: bool, error?: string, preference?: array{type: string, direction: string, value: float, saved: bool}}
+     */
+    public function saveCommissionPreference(int $userId, array $data): array
+    {
+        $type = trim((string) ($data['commission_type'] ?? 'none'));
+        if (! in_array($type, ['none', 'percent', 'fixed'], true)) {
+            return ['ok' => false, 'error' => 'Geçersiz komisyon tipi.'];
+        }
+
+        $direction = trim((string) ($data['commission_direction'] ?? 'add'));
+        if (! in_array($direction, ['add', 'subtract'], true)) {
+            $direction = 'add';
+        }
+
+        $rawValue = trim((string) ($data['commission_value'] ?? ''));
+        $numericValue = 0.0;
+
+        if ($type !== 'none' && $rawValue !== '') {
+            $normalized = str_replace(' ', '', $rawValue);
+            if (str_contains($normalized, ',')) {
+                $normalized = str_replace('.', '', $normalized);
+                $normalized = str_replace(',', '.', $normalized);
+            } elseif (preg_match('/^\d{1,3}(\.\d{3})+$/', $normalized) === 1) {
+                $normalized = str_replace('.', '', $normalized);
+            }
+
+            if (! is_numeric($normalized) || (float) $normalized < 0) {
+                return ['ok' => false, 'error' => 'Komisyon değeri 0 veya pozitif bir sayı olmalıdır.'];
+            }
+
+            $numericValue = (float) $normalized;
+            if ($type === 'percent' && $numericValue > 100.0) {
+                return ['ok' => false, 'error' => 'Yüzde komisyon 100\'den büyük olamaz.'];
+            }
+        }
+
+        if ($type === 'none') {
+            $numericValue = 0.0;
+        }
+
+        $pref = ExchangeRatePreference::query()->updateOrCreate(
+            ['user_id' => $userId],
+            [
+                'commission_type' => $type,
+                'commission_direction' => $direction,
+                'commission_value' => number_format($numericValue, 4, '.', ''),
+            ],
+        );
+
+        return [
+            'ok' => true,
+            'preference' => [
+                'type' => $pref->commission_type,
+                'direction' => $pref->commission_direction,
+                'value' => (float) $pref->commission_value,
+                'saved' => true,
+            ],
+        ];
     }
 
     /**
