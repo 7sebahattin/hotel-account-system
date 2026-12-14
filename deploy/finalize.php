@@ -256,9 +256,14 @@ $_SERVER['APP_RUNNING_IN_CONSOLE'] = 'true';
  * geçersiz kılar; bu süreçteki sonraki include diskteki GÜNCEL dosyayı derler.
  * İşlev kapalıysa (disable_functions / restrict_api) sessizce atlanır.
  */
-$opcacheInvalidated = 0;
-if (function_exists('opcache_invalidate')) {
-    foreach (['app', 'bootstrap', 'config', 'database', 'deploy', 'routes', 'vendor/composer'] as $dir) {
+function invalidateOpcacheDirs(string $appRoot, array $dirs): int
+{
+    if (! function_exists('opcache_invalidate')) {
+        return 0;
+    }
+
+    $count = 0;
+    foreach ($dirs as $dir) {
         if (! is_dir($appRoot.'/'.$dir)) {
             continue;
         }
@@ -268,11 +273,17 @@ if (function_exists('opcache_invalidate')) {
         foreach ($files as $file) {
             if ($file->isFile() && $file->getExtension() === 'php'
                 && @opcache_invalidate($file->getPathname(), true)) {
-                $opcacheInvalidated++;
+                $count++;
             }
         }
     }
+
+    return $count;
 }
+
+$opcacheInvalidated = invalidateOpcacheDirs($appRoot, [
+    'app', 'bootstrap', 'config', 'database', 'deploy', 'routes', 'storage/framework/views', 'vendor/composer',
+]);
 out(sprintf(
     "  opcache: %s, validate_timestamps=%s, revalidate_freq=%s — %d dosya geçersiz kılındı.\n",
     ini_get('opcache.enable') ? 'açık' : 'kapalı',
@@ -402,6 +413,41 @@ runStepOrFail($kernel, 'config:cache', [], $lockHandle, $staged);
 runStepOrFail($kernel, 'route:cache', [], $lockHandle, $staged);
 runStepOrFail($kernel, 'view:cache', [], $lockHandle, $staged);
 runStepOrFail($kernel, 'event:cache', [], $lockHandle, $staged);
+
+// 4b) Eski sürümlere ait derlenmiş Blade dosyalarını/klasörlerini temizle ve
+// yeni üretilen bootstrap/cache + derlenmiş view dosyalarını OPcache'te yenile.
+$viewsRoot = $appRoot.'/storage/framework/views';
+if (is_dir($viewsRoot)) {
+    $releaseCfg = is_file($appRoot.'/config/release.php') ? require $appRoot.'/config/release.php' : [];
+    $activeViewDir = is_array($releaseCfg) && isset($releaseCfg['version'])
+        ? 'v'.(string) $releaseCfg['version']
+        : null;
+
+    foreach (scandir($viewsRoot) ?: [] as $entry) {
+        if ($entry === '.' || $entry === '..' || $entry === '.gitignore' || $entry === $activeViewDir) {
+            continue;
+        }
+        $target = $viewsRoot.'/'.$entry;
+        if (is_file($target) && str_ends_with($entry, '.php')) {
+            @unlink($target);
+        } elseif (is_dir($target) && str_starts_with($entry, 'v')) {
+            $iter = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($target, FilesystemIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::CHILD_FIRST
+            );
+            foreach ($iter as $node) {
+                $node->isDir() ? @rmdir($node->getPathname()) : @unlink($node->getPathname());
+            }
+            @rmdir($target);
+        }
+    }
+}
+
+$postOpcache = invalidateOpcacheDirs($appRoot, ['bootstrap/cache', 'storage/framework/views']);
+if (function_exists('opcache_reset')) {
+    @opcache_reset();
+}
+out("  yayın sonrası opcache yenileme: {$postOpcache} dosya geçersiz kılındı.\n");
 
 if ($staged !== null) {
     try {
