@@ -11,6 +11,7 @@ use App\Modules\ExchangeRates\Models\ExchangeCurrencyDefinition;
 use App\Modules\ExchangeRates\Models\ExchangeRate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use SimpleXMLElement;
@@ -267,7 +268,7 @@ class ExchangeRateService
             }
         }
 
-        $today = Carbon::today()->toDateString();
+        $today = Carbon::today('Europe/Istanbul')->toDateString();
         $res = null;
         $lastError = 'TCMB kurları alınamadı.';
 
@@ -398,6 +399,31 @@ class ExchangeRateService
     }
 
     /**
+     * İş günleri 15:30 (Europe/Istanbul) sonrası bugünün bülteni henüz yoksa
+     * 5 dakika soğuma ile TCMB'den güncel bülteni otomatik kontrol eder.
+     */
+    public function autoSyncTodayIfNeeded(?int $userId = null): ?string
+    {
+        $now = Carbon::now('Europe/Istanbul');
+        if ($now->dayOfWeekIso > 5 || $now->format('H:i') < '15:30') {
+            return null;
+        }
+
+        $today = $now->toDateString();
+        if ($this->latestRateDate() === $today) {
+            return $today;
+        }
+
+        if (! Cache::add("exchange_rates.auto_sync.{$today}", 1, now()->addMinutes(5))) {
+            return null;
+        }
+
+        $res = $this->syncFromTcmb(null, $userId, false, false);
+
+        return ! empty($res['ok']) && is_string($res['date'] ?? null) ? $res['date'] : null;
+    }
+
+    /**
      * Son N iş gününün (en fazla 15, hafta sonu hariç) eksik olanlarını TCMB'den çeker.
      *
      * @return array<string, mixed>
@@ -405,7 +431,7 @@ class ExchangeRateService
     public function syncBusinessDays(int $days = 7, ?int $userId = null): array
     {
         $target = max(1, min(15, $days));
-        $today = Carbon::today();
+        $today = Carbon::today('Europe/Istanbul');
         $businessDays = [];
 
         for ($i = 0; $i < 30 && count($businessDays) < $target; $i++) {
