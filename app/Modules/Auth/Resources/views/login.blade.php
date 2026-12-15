@@ -6,6 +6,10 @@
     <h2 class="text-base font-medium text-tx">Giriş yap</h2>
     <p class="mt-1 text-sm text-mut">Devam etmek için hesabınızla giriş yapın.</p>
 
+    @if (session('status'))
+        <x-ui.alert tone="danger" class="mt-4 mb-4">{{ session('status') }}</x-ui.alert>
+    @endif
+
     @if ($errors->any())
         <x-ui.alert tone="danger" class="mt-4">{{ $errors->first() }}</x-ui.alert>
     @endif
@@ -18,8 +22,6 @@
 
         <x-ui.input label="Şifre" name="password" type="password" required
                     autocomplete="current-password" />
-
-        <x-ui.checkbox label="Beni hatırla" name="remember" :checked="old('remember')" />
 
         <x-ui.button type="submit" block>Giriş yap</x-ui.button>
     </form>

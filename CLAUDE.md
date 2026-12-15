@@ -1,5 +1,27 @@
 # CLAUDE.md
 
+## 15 dk Oturum Zaman Aşımı ve Masaüstü 3D Döviz Bilgi Kartı — 15 Aralık 2026
+
+Kullanıcı talimatı:
+1. **15 dakika hareketsizlik zaman aşımı:** "Beni hatırla" (`remember`) kaldırıldı
+   (`LoginRequest` her zaman `remember = false` geçirir). `EnforceSessionInactivity`
+   middleware'i (`bootstrap/app.php` `web` grubu) 15 dakika (`config('hotel.session_idle_timeout_minutes')`,
+   `SESSION_IDLE_TIMEOUT=15`) işlem yapılmayan veya eski `remember_web_*` çereziyle
+   (`Auth::viaRemember()`) dönen oturumu sunucu tarafında kapatır, `remember_token`
+   ve çerezi temizler, `AuditEvent::Logout` (`reason: session_timeout`) yazar ve
+   `/login` ekranında Türkçe zaman aşımı uyarısı (`lang/tr/auth.php`) gösterir.
+   Açık kalan sekmelerde `resources/js/session-timeout.js` süre dolunca sayfayı
+   yenileyerek sunucu kontrolünü tetikler. Test: `tests/Feature/Auth/SessionTimeoutTest.php`.
+2. **Masaüstü 3D döviz bilgi kartı:** Yalnızca masaüstünde (`hidden lg:flex`),
+   tüm oturumlu sayfalarda üst ortada (`resources/views/partials/fx-ticker.blade.php`,
+   `layouts/app.blade.php`), `exchange_rates.view` yetkisiyle görünür; tıklanınca
+   `exchange-rates.index` sayfasına gider. Sırasıyla **EUR, USD, GBP, RUB** kurlarını
+   başında döviz ikonu ve TL (`₺`) fiyatıyla her 3 saniyede bir 3D flip geçişiyle
+   gösterir (`resources/js/fx-ticker.js`, `resources/css/app.css`). Veri
+   `ExchangeRateService::headerTickerRates()` üzerinden 10 dk önbellekli okunur
+   ve kur güncelleme/silme işlemlerinde önbellek temizlenir. Testler:
+   `tests/Feature/ExchangeRates/HeaderFxTickerTest.php`, `tests/Js/fx-ticker.test.mjs`.
+
 ## Günlük Kurlar / Döviz Çevirici — 12 Aralık 2026
 
 Kullanıcı talimatı: Yukleme_plani'ndaki "Günlük Kurlar" alanının mantığı ve
@@ -1385,7 +1407,7 @@ Ek olarak:
 ## 8. Modül Davranış Kuralları
 
 ### Authentication
-E-posta + şifre. Rate limit (5 deneme / dakika / IP+email). Başarısız giriş `login_failed` olarak loglanır. `is_active = false` kullanıcı giriş yapamaz. Oturum zaman aşımı 8 saat. Şifre sıfırlama e-posta ile.
+E-posta + şifre. Rate limit (5 deneme / dakika / IP+email). Başarısız giriş `login_failed` olarak loglanır. `is_active = false` kullanıcı giriş yapamaz. Oturum zaman aşımı 15 dakika hareketsizliktir (`SESSION_IDLE_TIMEOUT`, `EnforceSessionInactivity`); "Beni hatırla" kapalıdır ve zaman aşımında kullanıcı oturumu kapatılarak giriş ekranına zaman aşımı uyarısıyla yönlendirilir. Şifre sıfırlama e-posta ile.
 
 ### Companies
 Liste + arama + detay. Detay ekranı sekmeleri: Bilgiler / Konaklamalar / Tahsilatlar / Cari Ekstre (yetkiye göre). Firma silinmeden önce ilişkili kayıt kontrolü.

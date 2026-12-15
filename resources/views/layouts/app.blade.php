@@ -14,7 +14,7 @@
     <title>@yield('title', config('app.name'))</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-full bg-bg text-tx antialiased">
+<body class="min-h-full bg-bg text-tx antialiased"@auth data-idle-timeout-seconds="{{ (int) config('hotel.session_idle_timeout_minutes', 15) * 60 }}"@endauth>
     <a href="#icerik"
        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-acc focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-acc">
         İçeriğe atla
@@ -56,7 +56,9 @@
             <span class="nav-surface min-w-0">@include('partials.brand', ['compact' => true])</span>
         </header>
 
-        <main id="icerik" class="mx-auto w-full max-w-[120rem] px-4 pb-28 pt-4 sm:px-6 md:pb-6 lg:pb-8 lg:pt-5">
+        @include('partials.fx-ticker')
+
+        <main id="icerik" class="mx-auto w-full max-w-[120rem] px-4 pb-28 pt-4 sm:px-6 md:pb-6 lg:pb-8 lg:pt-3">
             @include('partials.flash')
             @yield('content')
         </main>

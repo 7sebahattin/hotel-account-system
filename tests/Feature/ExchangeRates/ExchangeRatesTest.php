@@ -131,16 +131,22 @@ class ExchangeRatesTest extends TestCase
     #[Test]
     public function tarihsiz_tcmb_cekimi_eski_kayit_varken_guncel_bulteni_alir(): void
     {
-        $todayXml = str_replace(['11.12.2026', '12/11/2026', '2026/240'], ['14.12.2026', '12/14/2026', '2026/241'], self::XML);
-        Http::fake(['*tcmb.gov.tr/kurlar/today.xml*' => Http::response($todayXml, 200)]);
+        Carbon::setTestNow(Carbon::parse('2026-12-14 16:00:00', 'Europe/Istanbul'));
 
-        $admin = $this->userWithRole(RoleName::Admin);
-        app(ExchangeRateService::class)->saveManualRate(['rate_date' => '2026-12-11', 'currency_code' => 'USD', 'forex_selling' => '51,11']);
+        try {
+            $todayXml = str_replace(['11.12.2026', '12/11/2026', '2026/240'], ['14.12.2026', '12/14/2026', '2026/241'], self::XML);
+            Http::fake(['*tcmb.gov.tr/kurlar/today.xml*' => Http::response($todayXml, 200)]);
 
-        $this->actingAs($admin)->post(route('exchange-rates.sync'))
-            ->assertRedirect(route('exchange-rates.index', ['tarih' => '2026-12-14']));
+            $admin = $this->userWithRole(RoleName::Admin);
+            app(ExchangeRateService::class)->saveManualRate(['rate_date' => '2026-12-11', 'currency_code' => 'USD', 'forex_selling' => '51,11']);
 
-        $this->assertSame('2026-12-14', app(ExchangeRateService::class)->latestRateDate());
+            $this->actingAs($admin)->post(route('exchange-rates.sync'))
+                ->assertRedirect(route('exchange-rates.index', ['tarih' => '2026-12-14']));
+
+            $this->assertSame('2026-12-14', app(ExchangeRateService::class)->latestRateDate());
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 
     #[Test]

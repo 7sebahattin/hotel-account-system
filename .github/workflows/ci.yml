@@ -73,6 +73,9 @@ jobs:
       - name: Döviz çevirici testleri
         run: npm run test:exchange-rates
 
+      - name: Döviz bilgi kartı testleri
+        run: npm run test:fx-ticker
+
       - name: Ortam hazırlığı
         run: |
           cp .env.example .env

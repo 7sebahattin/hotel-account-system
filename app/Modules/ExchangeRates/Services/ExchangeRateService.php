@@ -26,6 +26,11 @@ use Throwable;
  */
 class ExchangeRateService
 {
+    public const HEADER_TICKER_CACHE_KEY = 'exchange_rates.header_ticker';
+
+    /** @var list<string> */
+    public const HEADER_TICKER_CODES = ['EUR', 'USD', 'GBP', 'RUB'];
+
     public function __construct(
         private readonly AuditLogger $audit,
     ) {}
@@ -375,6 +380,8 @@ class ExchangeRateService
             }
         });
 
+        Cache::forget(self::HEADER_TICKER_CACHE_KEY);
+
         $this->audit->log(
             event: AuditEvent::Updated,
             newValues: [
@@ -610,6 +617,67 @@ class ExchangeRateService
     }
 
     /**
+     * Üst bilgi kartı (desktop FX ticker) için son bülten tarihli EUR/USD/GBP/RUB kurlarını döndürür.
+     *
+     * @return list<array{
+     *     code: string,
+     *     name: string,
+     *     symbol: string,
+     *     tone: string,
+     *     rate_formatted: string,
+     *     rate_date: ?string
+     * }>
+     */
+    public function headerTickerRates(): array
+    {
+        /** @var list<array{code: string, name: string, symbol: string, tone: string, rate_formatted: string, rate_date: ?string}> $rates */
+        $rates = Cache::remember(self::HEADER_TICKER_CACHE_KEY, now()->addMinutes(10), function (): array {
+            $latestDate = $this->latestRateDate();
+            $rows = $latestDate !== null
+                ? DB::table('exchange_rates')
+                    ->whereDate('rate_date', $latestDate)
+                    ->whereIn('currency_code', self::HEADER_TICKER_CODES)
+                    ->get()
+                    ->keyBy('currency_code')
+                : collect();
+
+            $formattedDate = $latestDate !== null ? Carbon::parse($latestDate)->format('d.m.Y') : null;
+
+            $meta = [
+                'EUR' => ['name' => 'Euro', 'symbol' => '€', 'tone' => 'eur'],
+                'USD' => ['name' => 'Dolar', 'symbol' => '$', 'tone' => 'usd'],
+                'GBP' => ['name' => 'Sterlin', 'symbol' => '£', 'tone' => 'gbp'],
+                'RUB' => ['name' => 'Ruble', 'symbol' => '₽', 'tone' => 'rub'],
+            ];
+
+            $items = [];
+            foreach (self::HEADER_TICKER_CODES as $code) {
+                $row = $rows->get($code);
+                $rawRate = is_object($row)
+                    ? ($row->forex_selling ?? $row->banknote_selling ?? $row->forex_buying)
+                    : null;
+
+                $rateFormatted = ($rawRate !== null && is_numeric($rawRate))
+                    ? number_format((float) $rawRate, 4, ',', '.').' ₺'
+                    : '—';
+
+                $items[] = [
+                    'code' => $code,
+                    'name' => $meta[$code]['name'],
+                    'symbol' => $meta[$code]['symbol'],
+                    'tone' => $meta[$code]['tone'],
+                    'rate_formatted' => $rateFormatted,
+                    'rate_date' => $formattedDate,
+                ];
+            }
+
+            return $items;
+        });
+
+        return $rates;
+    }
+
+    /**
      * @return list<array{rate_date: string, bulletin_no: ?string, rate_count: int}>
      */
     public function availableDates(int $limit = 60): array
@@ -778,6 +846,8 @@ class ExchangeRateService
                 'updated_by' => $userId,
             ]);
 
+            Cache::forget(self::HEADER_TICKER_CACHE_KEY);
+
             $this->audit->log(
                 event: AuditEvent::Updated,
                 subject: $existing,
@@ -808,6 +878,8 @@ class ExchangeRateService
             'source' => 'manual',
             'created_by' => $userId,
         ]);
+
+        Cache::forget(self::HEADER_TICKER_CACHE_KEY);
 
         $this->audit->log(
             event: AuditEvent::Created,
@@ -841,6 +913,7 @@ class ExchangeRateService
         );
 
         $rate->delete();
+        Cache::forget(self::HEADER_TICKER_CACHE_KEY);
     }
 
     /**
