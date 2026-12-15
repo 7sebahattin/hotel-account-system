@@ -86,7 +86,8 @@ class HeaderFxTickerTest extends TestCase
             $response = $this->actingAs($staff)->get($url);
 
             $response->assertOk()
-                ->assertSee('hidden lg:flex justify-center', false)
+                ->assertSee('pointer-events-none absolute inset-x-0 top-5 z-20 hidden lg:flex justify-center', false)
+                ->assertSee('pointer-events-auto', false)
                 ->assertSee('data-fx-ticker', false)
                 ->assertSee('href="'.route('exchange-rates.index').'"', false)
                 ->assertSeeInOrder([
