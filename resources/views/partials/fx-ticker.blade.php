@@ -5,9 +5,9 @@
             $fxTickerDate = $fxTickerRates[0]['rate_date'] ?? null;
         @endphp
 
-        <div class="hidden lg:flex justify-center px-6 pt-3">
+        <div class="pointer-events-none absolute inset-x-0 top-5 z-20 hidden lg:flex justify-center px-6">
             <a href="{{ route('exchange-rates.index') }}"
-               class="fx-ticker-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc-tx"
+               class="fx-ticker-card pointer-events-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc-tx"
                data-fx-ticker
                data-fx-ticker-interval="3000"
                title="{{ $fxTickerDate ? 'Günlük döviz kurları (' . $fxTickerDate . ')' : 'Günlük döviz kurları' }}"
