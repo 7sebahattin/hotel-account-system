@@ -19,6 +19,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Oturum hareketsizlik zaman aşımı (dakika)
+    |--------------------------------------------------------------------------
+    |
+    | Belirtilen süre boyunca sunucuya istek gönderilmezse oturum güvenlik
+    | nedeniyle sonlandırılır ve kullanıcı giriş sayfasına yönlendirilir.
+    |
+    */
+
+    'session_idle_timeout_minutes' => max(1, (int) env('SESSION_IDLE_TIMEOUT', 15)),
+
+    /*
+    |--------------------------------------------------------------------------
     | Personel Takibi menüsü
     |--------------------------------------------------------------------------
     |

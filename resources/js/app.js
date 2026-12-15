@@ -7,6 +7,10 @@ import './personnel.js';
 import './offers.js';
 import './date-paste.js';
 import './theme.js';
+import './session-timeout.js';
+import { initFxTickers } from './fx-ticker.js';
+
+document.addEventListener('DOMContentLoaded', () => initFxTickers());
 
 /*
  * Mobil kenar çubuğu çekmecesi.

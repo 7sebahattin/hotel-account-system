@@ -27,6 +27,7 @@ class LoginController extends Controller
         $request->authenticate($this->auditLogger);
 
         $request->session()->regenerate();
+        $request->session()->put('auth.last_activity_at', now()->getTimestamp());
 
         $user = $request->user();
 
